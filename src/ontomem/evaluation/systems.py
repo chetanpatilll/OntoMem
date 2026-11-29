@@ -12,6 +12,7 @@ Everything except *how the slot key is chosen* is held fixed:
     S2b LLM + ontology          LLM must pick concept & key fields from ontology candidates [needs an LLM]
     S2-sim                      gold keys with injected missed-merge rate p / false-merge rate q
     S3  OntoMem                 ontology keying + defeasible rules (this project)
+    S1F surface phrase + who/aspect/intent/context (OntoMem's key without the ontology)
     S4  oracle                  gold keys
     S5  learned keyer           gradient-boosted pairwise "same slot?" classifier, lexical features only
 """
@@ -208,6 +209,15 @@ def surface_key() -> KeyedSystem:
     """The base paper's rule extractor style: an attribute-value store keyed on the
     normalised object phrase. No notion of who / intent / context / aspect."""
     return KeyedSystem("S1-rule-surface", lambda it, s: strip_articles(norm(it.surface)), fields=set())
+
+
+def surface_fields_key() -> KeyedSystem:
+    """S1F: the surface phrase plus the four other key fields (who, aspect, intent, context), no ontology.
+
+    The fair deterministic baseline for RQ2: it has OntoMem's 5-part key but keys ``what`` by the
+    normalised phrase instead of a concept, so the gap S1F -> S3 is what the ontology itself adds."""
+    return KeyedSystem("S1F-surface+fields",
+                       lambda it, s: (strip_articles(norm(it.surface)), it.who, it.aspect, it.intent, it.context))
 
 
 def oracle() -> KeyedSystem:

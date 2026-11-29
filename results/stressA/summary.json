@@ -1,0 +1,1220 @@
+{
+  "table": [
+    {
+      "system": "S0-append-only",
+      "writes": 3050,
+      "revisions": 565,
+      "missed_merge_rate_p": 1.0,
+      "missed_reinforce_rate": 1.0,
+      "false_merge_rate_q": 0.0,
+      "valid_erasures": 0,
+      "valid_erasure_rate": 0.0,
+      "rejected": 0,
+      "probes": 1579,
+      "stale_exposure": 0.3851,
+      "contamination": 0.0,
+      "completeness": 1.0,
+      "clean_retrieval": 0.6149,
+      "mean_block_size": 3.51,
+      "ndcg5": 0.8609,
+      "harmful5": 0.0475,
+      "ms_per_write": 0.0127,
+      "ms_per_probe": 0.8204,
+      "usage": {},
+      "stale_exposure_ci": [
+        0.3493,
+        0.4201
+      ],
+      "clean_retrieval_ci": [
+        0.5801,
+        0.6507
+      ],
+      "false_merge_rate_q_ci": [
+        0.0,
+        0.0
+      ],
+      "missed_merge_rate_p_ci": [
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "system": "S1-rule-surface",
+      "writes": 3050,
+      "revisions": 562,
+      "missed_merge_rate_p": 0.3683,
+      "missed_reinforce_rate": 0.4375,
+      "false_merge_rate_q": 0.0715,
+      "valid_erasures": 166,
+      "valid_erasure_rate": 0.0544,
+      "rejected": 0,
+      "probes": 1579,
+      "stale_exposure": 0.1843,
+      "contamination": 0.2926,
+      "completeness": 0.7929,
+      "clean_retrieval": 0.506,
+      "mean_block_size": 3.15,
+      "ndcg5": 0.8368,
+      "harmful5": 0.0538,
+      "ms_per_write": 0.0259,
+      "ms_per_probe": 0.7821,
+      "usage": {},
+      "stale_exposure_ci": [
+        0.1585,
+        0.2107
+      ],
+      "clean_retrieval_ci": [
+        0.4728,
+        0.5392
+      ],
+      "false_merge_rate_q_ci": [
+        0.063,
+        0.0801
+      ],
+      "missed_merge_rate_p_ci": [
+        0.3304,
+        0.4091
+      ]
+    },
+    {
+      "system": "S1F-surface+fields",
+      "writes": 3050,
+      "revisions": 565,
+      "missed_merge_rate_p": 0.3664,
+      "missed_reinforce_rate": 0.4375,
+      "false_merge_rate_q": 0.0,
+      "valid_erasures": 0,
+      "valid_erasure_rate": 0.0,
+      "rejected": 0,
+      "probes": 1579,
+      "stale_exposure": 0.1843,
+      "contamination": 0.0,
+      "completeness": 1.0,
+      "clean_retrieval": 0.8157,
+      "mean_block_size": 3.01,
+      "ndcg5": 0.8633,
+      "harmful5": 0.0481,
+      "ms_per_write": 0.0225,
+      "ms_per_probe": 0.792,
+      "usage": {},
+      "stale_exposure_ci": [
+        0.1585,
+        0.2107
+      ],
+      "clean_retrieval_ci": [
+        0.7894,
+        0.8415
+      ],
+      "false_merge_rate_q_ci": [
+        0.0,
+        0.0
+      ],
+      "missed_merge_rate_p_ci": [
+        0.3271,
+        0.4068
+      ]
+    },
+    {
+      "system": "S3-OntoMem",
+      "writes": 3050,
+      "revisions": 559,
+      "missed_merge_rate_p": 0.2236,
+      "missed_reinforce_rate": 0.2794,
+      "false_merge_rate_q": 0.018,
+      "valid_erasures": 53,
+      "valid_erasure_rate": 0.0174,
+      "rejected": 0,
+      "probes": 1579,
+      "stale_exposure": 0.1146,
+      "contamination": 0.0,
+      "completeness": 0.9607,
+      "clean_retrieval": 0.8512,
+      "mean_block_size": 2.83,
+      "ndcg5": 0.8654,
+      "harmful5": 0.0488,
+      "ms_per_write": 0.0503,
+      "ms_per_probe": 0.6749,
+      "usage": {
+        "rejected": 0,
+        "repaired": 0
+      },
+      "stale_exposure_ci": [
+        0.0953,
+        0.134
+      ],
+      "clean_retrieval_ci": [
+        0.8307,
+        0.8704
+      ],
+      "false_merge_rate_q_ci": [
+        0.0131,
+        0.0235
+      ],
+      "missed_merge_rate_p_ci": [
+        0.1927,
+        0.2534
+      ]
+    },
+    {
+      "system": "S4-oracle",
+      "writes": 3050,
+      "revisions": 565,
+      "missed_merge_rate_p": 0.0,
+      "missed_reinforce_rate": 0.0,
+      "false_merge_rate_q": 0.0,
+      "valid_erasures": 0,
+      "valid_erasure_rate": 0.0,
+      "rejected": 0,
+      "probes": 1579,
+      "stale_exposure": 0.0,
+      "contamination": 0.0,
+      "completeness": 1.0,
+      "clean_retrieval": 1.0,
+      "mean_block_size": 2.66,
+      "ndcg5": 1.0,
+      "harmful5": 0.0,
+      "ms_per_write": 0.0129,
+      "ms_per_probe": 0.7914,
+      "usage": {},
+      "stale_exposure_ci": [
+        0.0,
+        0.0
+      ],
+      "clean_retrieval_ci": [
+        1.0,
+        1.0
+      ],
+      "false_merge_rate_q_ci": [
+        0.0,
+        0.0
+      ],
+      "missed_merge_rate_p_ci": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "system": "S5-learned",
+      "writes": 3050,
+      "revisions": 560,
+      "missed_merge_rate_p": 0.3286,
+      "missed_reinforce_rate": 0.38,
+      "false_merge_rate_q": 0.0167,
+      "valid_erasures": 39,
+      "valid_erasure_rate": 0.0128,
+      "rejected": 0,
+      "probes": 1579,
+      "stale_exposure": 0.1628,
+      "contamination": 0.0,
+      "completeness": 0.9582,
+      "clean_retrieval": 0.8024,
+      "mean_block_size": 2.92,
+      "ndcg5": 0.8623,
+      "harmful5": 0.0526,
+      "ms_per_write": 4.8887,
+      "ms_per_probe": 0.8696,
+      "usage": {},
+      "stale_exposure_ci": [
+        0.1377,
+        0.1883
+      ],
+      "clean_retrieval_ci": [
+        0.7751,
+        0.8307
+      ],
+      "false_merge_rate_q_ci": [
+        0.0119,
+        0.022
+      ],
+      "missed_merge_rate_p_ci": [
+        0.2899,
+        0.3678
+      ]
+    }
+  ],
+  "by_case": {
+    "S0-append-only": {
+      "broad_override": {
+        "writes": 357,
+        "revisions": 38,
+        "missed_merge_rate_p": 1.0,
+        "missed_reinforce_rate": 1.0,
+        "false_merge_rate_q": 0.0,
+        "valid_erasures": 0,
+        "valid_erasure_rate": 0.0,
+        "rejected": 0
+      },
+      "context": {
+        "writes": 230,
+        "revisions": 0,
+        "missed_merge_rate_p": null,
+        "missed_reinforce_rate": null,
+        "false_merge_rate_q": 0.0,
+        "valid_erasures": 0,
+        "valid_erasure_rate": 0.0,
+        "rejected": 0
+      },
+      "coverage": {
+        "writes": 352,
+        "revisions": 132,
+        "missed_merge_rate_p": 1.0,
+        "missed_reinforce_rate": 1.0,
+        "false_merge_rate_q": 0.0,
+        "valid_erasures": 0,
+        "valid_erasure_rate": 0.0,
+        "rejected": 0
+      },
+      "exception": {
+        "writes": 342,
+        "revisions": 10,
+        "missed_merge_rate_p": 1.0,
+        "missed_reinforce_rate": 1.0,
+        "false_merge_rate_q": 0.0,
+        "valid_erasures": 0,
+        "valid_erasure_rate": 0.0,
+        "rejected": 0
+      },
+      "intent": {
+        "writes": 236,
+        "revisions": 3,
+        "missed_merge_rate_p": 1.0,
+        "missed_reinforce_rate": null,
+        "false_merge_rate_q": 0.0,
+        "valid_erasures": 0,
+        "valid_erasure_rate": 0.0,
+        "rejected": 0
+      },
+      "price": {
+        "writes": 136,
+        "revisions": 1,
+        "missed_merge_rate_p": 1.0,
+        "missed_reinforce_rate": 1.0,
+        "false_merge_rate_q": 0.0,
+        "valid_erasures": 0,
+        "valid_erasure_rate": 0.0,
+        "rejected": 0
+      },
+      "reinforce": {
+        "writes": 186,
+        "revisions": 4,
+        "missed_merge_rate_p": 1.0,
+        "missed_reinforce_rate": 1.0,
+        "false_merge_rate_q": 0.0,
+        "valid_erasures": 0,
+        "valid_erasure_rate": 0.0,
+        "rejected": 0
+      },
+      "replace": {
+        "writes": 661,
+        "revisions": 365,
+        "missed_merge_rate_p": 1.0,
+        "missed_reinforce_rate": 1.0,
+        "false_merge_rate_q": 0.0,
+        "valid_erasures": 0,
+        "valid_erasure_rate": 0.0,
+        "rejected": 0
+      },
+      "third_party": {
+        "writes": 280,
+        "revisions": 2,
+        "missed_merge_rate_p": 1.0,
+        "missed_reinforce_rate": 1.0,
+        "false_merge_rate_q": 0.0,
+        "valid_erasures": 0,
+        "valid_erasure_rate": 0.0,
+        "rejected": 0
+      },
+      "trap": {
+        "writes": 270,
+        "revisions": 10,
+        "missed_merge_rate_p": 1.0,
+        "missed_reinforce_rate": 1.0,
+        "false_merge_rate_q": 0.0,
+        "valid_erasures": 0,
+        "valid_erasure_rate": 0.0,
+        "rejected": 0
+      }
+    },
+    "S1-rule-surface": {
+      "broad_override": {
+        "writes": 357,
+        "revisions": 38,
+        "missed_merge_rate_p": 0.4474,
+        "missed_reinforce_rate": 0.5952,
+        "false_merge_rate_q": 0.0,
+        "valid_erasures": 0,
+        "valid_erasure_rate": 0.0,
+        "rejected": 0
+      },
+      "context": {
+        "writes": 230,
+        "revisions": 0,
+        "missed_merge_rate_p": null,
+        "missed_reinforce_rate": null,
+        "false_merge_rate_q": 0.2,
+        "valid_erasures": 46,
+        "valid_erasure_rate": 0.2,
+        "rejected": 0
+      },
+      "coverage": {
+        "writes": 352,
+        "revisions": 132,
+        "missed_merge_rate_p": 0.0,
+        "missed_reinforce_rate": 0.0,
+        "false_merge_rate_q": 0.0,
+        "valid_erasures": 0,
+        "valid_erasure_rate": 0.0,
+        "rejected": 0
+      },
+      "exception": {
+        "writes": 342,
+        "revisions": 10,
+        "missed_merge_rate_p": 0.8,
+        "missed_reinforce_rate": 0.5,
+        "false_merge_rate_q": 0.0029,
+        "valid_erasures": 1,
+        "valid_erasure_rate": 0.0029,
+        "rejected": 0
+      },
+      "intent": {
+        "writes": 236,
+        "revisions": 3,
+        "missed_merge_rate_p": 1.0,
+        "missed_reinforce_rate": null,
+        "false_merge_rate_q": 0.3136,
+        "valid_erasures": 25,
+        "valid_erasure_rate": 0.1059,
+        "rejected": 0
+      },
+      "price": {
+        "writes": 136,
+        "revisions": 1,
+        "missed_merge_rate_p": 1.0,
+        "missed_reinforce_rate": 0.0,
+        "false_merge_rate_q": 0.2353,
+        "valid_erasures": 32,
+        "valid_erasure_rate": 0.2353,
+        "rejected": 0
+      },
+      "reinforce": {
+        "writes": 186,
+        "revisions": 4,
+        "missed_merge_rate_p": 0.0,
+        "missed_reinforce_rate": 0.5914,
+        "false_merge_rate_q": 0.0,
+        "valid_erasures": 0,
+        "valid_erasure_rate": 0.0,
+        "rejected": 0
+      },
+      "replace": {
+        "writes": 661,
+        "revisions": 362,
+        "missed_merge_rate_p": 0.4834,
+        "missed_reinforce_rate": 0.4,
+        "false_merge_rate_q": 0.0045,
+        "valid_erasures": 1,
+        "valid_erasure_rate": 0.0015,
+        "rejected": 0
+      },
+      "third_party": {
+        "writes": 280,
+        "revisions": 2,
+        "missed_merge_rate_p": 0.5,
+        "missed_reinforce_rate": 0.0,
+        "false_merge_rate_q": 0.2214,
+        "valid_erasures": 61,
+        "valid_erasure_rate": 0.2179,
+        "rejected": 0
+      },
+      "trap": {
+        "writes": 270,
+        "revisions": 10,
+        "missed_merge_rate_p": 0.2,
+        "missed_reinforce_rate": 0.5,
+        "false_merge_rate_q": 0.0,
+        "valid_erasures": 0,
+        "valid_erasure_rate": 0.0,
+        "rejected": 0
+      }
+    },
+    "S1F-surface+fields": {
+      "broad_override": {
+        "writes": 357,
+        "revisions": 38,
+        "missed_merge_rate_p": 0.4474,
+        "missed_reinforce_rate": 0.5952,
+        "false_merge_rate_q": 0.0,
+        "valid_erasures": 0,
+        "valid_erasure_rate": 0.0,
+        "rejected": 0
+      },
+      "context": {
+        "writes": 230,
+        "revisions": 0,
+        "missed_merge_rate_p": null,
+        "missed_reinforce_rate": null,
+        "false_merge_rate_q": 0.0,
+        "valid_erasures": 0,
+        "valid_erasure_rate": 0.0,
+        "rejected": 0
+      },
+      "coverage": {
+        "writes": 352,
+        "revisions": 132,
+        "missed_merge_rate_p": 0.0,
+        "missed_reinforce_rate": 0.0,
+        "false_merge_rate_q": 0.0,
+        "valid_erasures": 0,
+        "valid_erasure_rate": 0.0,
+        "rejected": 0
+      },
+      "exception": {
+        "writes": 342,
+        "revisions": 10,
+        "missed_merge_rate_p": 0.8,
+        "missed_reinforce_rate": 0.5,
+        "false_merge_rate_q": 0.0,
+        "valid_erasures": 0,
+        "valid_erasure_rate": 0.0,
+        "rejected": 0
+      },
+      "intent": {
+        "writes": 236,
+        "revisions": 3,
+        "missed_merge_rate_p": 1.0,
+        "missed_reinforce_rate": null,
+        "false_merge_rate_q": 0.0,
+        "valid_erasures": 0,
+        "valid_erasure_rate": 0.0,
+        "rejected": 0
+      },
+      "price": {
+        "writes": 136,
+        "revisions": 1,
+        "missed_merge_rate_p": 0.0,
+        "missed_reinforce_rate": 0.0,
+        "false_merge_rate_q": 0.0,
+        "valid_erasures": 0,
+        "valid_erasure_rate": 0.0,
+        "rejected": 0
+      },
+      "reinforce": {
+        "writes": 186,
+        "revisions": 4,
+        "missed_merge_rate_p": 0.0,
+        "missed_reinforce_rate": 0.5914,
+        "false_merge_rate_q": 0.0,
+        "valid_erasures": 0,
+        "valid_erasure_rate": 0.0,
+        "rejected": 0
+      },
+      "replace": {
+        "writes": 661,
+        "revisions": 365,
+        "missed_merge_rate_p": 0.4822,
+        "missed_reinforce_rate": 0.4,
+        "false_merge_rate_q": 0.0,
+        "valid_erasures": 0,
+        "valid_erasure_rate": 0.0,
+        "rejected": 0
+      },
+      "third_party": {
+        "writes": 280,
+        "revisions": 2,
+        "missed_merge_rate_p": 0.5,
+        "missed_reinforce_rate": 0.0,
+        "false_merge_rate_q": 0.0,
+        "valid_erasures": 0,
+        "valid_erasure_rate": 0.0,
+        "rejected": 0
+      },
+      "trap": {
+        "writes": 270,
+        "revisions": 10,
+        "missed_merge_rate_p": 0.2,
+        "missed_reinforce_rate": 0.5,
+        "false_merge_rate_q": 0.0,
+        "valid_erasures": 0,
+        "valid_erasure_rate": 0.0,
+        "rejected": 0
+      }
+    },
+    "S3-OntoMem": {
+      "broad_override": {
+        "writes": 357,
+        "revisions": 32,
+        "missed_merge_rate_p": 0.125,
+        "missed_reinforce_rate": 0.32,
+        "false_merge_rate_q": 0.0868,
+        "valid_erasures": 31,
+        "valid_erasure_rate": 0.0868,
+        "rejected": 0
+      },
+      "context": {
+        "writes": 230,
+        "revisions": 0,
+        "missed_merge_rate_p": null,
+        "missed_reinforce_rate": null,
+        "false_merge_rate_q": 0.0043,
+        "valid_erasures": 0,
+        "valid_erasure_rate": 0.0,
+        "rejected": 0
+      },
+      "coverage": {
+        "writes": 352,
+        "revisions": 132,
+        "missed_merge_rate_p": 0.0,
+        "missed_reinforce_rate": 0.0,
+        "false_merge_rate_q": 0.0,
+        "valid_erasures": 0,
+        "valid_erasure_rate": 0.0,
+        "rejected": 0
+      },
+      "exception": {
+        "writes": 342,
+        "revisions": 10,
+        "missed_merge_rate_p": 0.5,
+        "missed_reinforce_rate": 0.3333,
+        "false_merge_rate_q": 0.0585,
+        "valid_erasures": 20,
+        "valid_erasure_rate": 0.0585,
+        "rejected": 0
+      },
+      "intent": {
+        "writes": 236,
+        "revisions": 3,
+        "missed_merge_rate_p": 0.3333,
+        "missed_reinforce_rate": null,
+        "false_merge_rate_q": 0.0,
+        "valid_erasures": 0,
+        "valid_erasure_rate": 0.0,
+        "rejected": 0
+      },
+      "price": {
+        "writes": 136,
+        "revisions": 1,
+        "missed_merge_rate_p": 0.0,
+        "missed_reinforce_rate": 0.0,
+        "false_merge_rate_q": 0.0,
+        "valid_erasures": 0,
+        "valid_erasure_rate": 0.0,
+        "rejected": 0
+      },
+      "reinforce": {
+        "writes": 186,
+        "revisions": 4,
+        "missed_merge_rate_p": 0.0,
+        "missed_reinforce_rate": 0.4301,
+        "false_merge_rate_q": 0.0,
+        "valid_erasures": 0,
+        "valid_erasure_rate": 0.0,
+        "rejected": 0
+      },
+      "replace": {
+        "writes": 661,
+        "revisions": 365,
+        "missed_merge_rate_p": 0.3096,
+        "missed_reinforce_rate": 0.2,
+        "false_merge_rate_q": 0.0015,
+        "valid_erasures": 1,
+        "valid_erasure_rate": 0.0015,
+        "rejected": 0
+      },
+      "third_party": {
+        "writes": 280,
+        "revisions": 2,
+        "missed_merge_rate_p": 0.5,
+        "missed_reinforce_rate": 0.0,
+        "false_merge_rate_q": 0.0,
+        "valid_erasures": 0,
+        "valid_erasure_rate": 0.0,
+        "rejected": 0
+      },
+      "trap": {
+        "writes": 270,
+        "revisions": 10,
+        "missed_merge_rate_p": 0.1,
+        "missed_reinforce_rate": 0.5,
+        "false_merge_rate_q": 0.0074,
+        "valid_erasures": 1,
+        "valid_erasure_rate": 0.0037,
+        "rejected": 0
+      }
+    },
+    "S4-oracle": {
+      "broad_override": {
+        "writes": 357,
+        "revisions": 38,
+        "missed_merge_rate_p": 0.0,
+        "missed_reinforce_rate": 0.0,
+        "false_merge_rate_q": 0.0,
+        "valid_erasures": 0,
+        "valid_erasure_rate": 0.0,
+        "rejected": 0
+      },
+      "context": {
+        "writes": 230,
+        "revisions": 0,
+        "missed_merge_rate_p": null,
+        "missed_reinforce_rate": null,
+        "false_merge_rate_q": 0.0,
+        "valid_erasures": 0,
+        "valid_erasure_rate": 0.0,
+        "rejected": 0
+      },
+      "coverage": {
+        "writes": 352,
+        "revisions": 132,
+        "missed_merge_rate_p": 0.0,
+        "missed_reinforce_rate": 0.0,
+        "false_merge_rate_q": 0.0,
+        "valid_erasures": 0,
+        "valid_erasure_rate": 0.0,
+        "rejected": 0
+      },
+      "exception": {
+        "writes": 342,
+        "revisions": 10,
+        "missed_merge_rate_p": 0.0,
+        "missed_reinforce_rate": 0.0,
+        "false_merge_rate_q": 0.0,
+        "valid_erasures": 0,
+        "valid_erasure_rate": 0.0,
+        "rejected": 0
+      },
+      "intent": {
+        "writes": 236,
+        "revisions": 3,
+        "missed_merge_rate_p": 0.0,
+        "missed_reinforce_rate": null,
+        "false_merge_rate_q": 0.0,
+        "valid_erasures": 0,
+        "valid_erasure_rate": 0.0,
+        "rejected": 0
+      },
+      "price": {
+        "writes": 136,
+        "revisions": 1,
+        "missed_merge_rate_p": 0.0,
+        "missed_reinforce_rate": 0.0,
+        "false_merge_rate_q": 0.0,
+        "valid_erasures": 0,
+        "valid_erasure_rate": 0.0,
+        "rejected": 0
+      },
+      "reinforce": {
+        "writes": 186,
+        "revisions": 4,
+        "missed_merge_rate_p": 0.0,
+        "missed_reinforce_rate": 0.0,
+        "false_merge_rate_q": 0.0,
+        "valid_erasures": 0,
+        "valid_erasure_rate": 0.0,
+        "rejected": 0
+      },
+      "replace": {
+        "writes": 661,
+        "revisions": 365,
+        "missed_merge_rate_p": 0.0,
+        "missed_reinforce_rate": 0.0,
+        "false_merge_rate_q": 0.0,
+        "valid_erasures": 0,
+        "valid_erasure_rate": 0.0,
+        "rejected": 0
+      },
+      "third_party": {
+        "writes": 280,
+        "revisions": 2,
+        "missed_merge_rate_p": 0.0,
+        "missed_reinforce_rate": 0.0,
+        "false_merge_rate_q": 0.0,
+        "valid_erasures": 0,
+        "valid_erasure_rate": 0.0,
+        "rejected": 0
+      },
+      "trap": {
+        "writes": 270,
+        "revisions": 10,
+        "missed_merge_rate_p": 0.0,
+        "missed_reinforce_rate": 0.0,
+        "false_merge_rate_q": 0.0,
+        "valid_erasures": 0,
+        "valid_erasure_rate": 0.0,
+        "rejected": 0
+      }
+    },
+    "S5-learned": {
+      "broad_override": {
+        "writes": 357,
+        "revisions": 34,
+        "missed_merge_rate_p": 0.2941,
+        "missed_reinforce_rate": 0.4615,
+        "false_merge_rate_q": 0.0644,
+        "valid_erasures": 20,
+        "valid_erasure_rate": 0.056,
+        "rejected": 0
+      },
+      "context": {
+        "writes": 230,
+        "revisions": 0,
+        "missed_merge_rate_p": null,
+        "missed_reinforce_rate": null,
+        "false_merge_rate_q": 0.0043,
+        "valid_erasures": 1,
+        "valid_erasure_rate": 0.0043,
+        "rejected": 0
+      },
+      "coverage": {
+        "writes": 352,
+        "revisions": 132,
+        "missed_merge_rate_p": 0.0,
+        "missed_reinforce_rate": 0.0,
+        "false_merge_rate_q": 0.0,
+        "valid_erasures": 0,
+        "valid_erasure_rate": 0.0,
+        "rejected": 0
+      },
+      "exception": {
+        "writes": 342,
+        "revisions": 10,
+        "missed_merge_rate_p": 0.7,
+        "missed_reinforce_rate": 0.5,
+        "false_merge_rate_q": 0.0497,
+        "valid_erasures": 14,
+        "valid_erasure_rate": 0.0409,
+        "rejected": 0
+      },
+      "intent": {
+        "writes": 236,
+        "revisions": 3,
+        "missed_merge_rate_p": 0.6667,
+        "missed_reinforce_rate": null,
+        "false_merge_rate_q": 0.0085,
+        "valid_erasures": 0,
+        "valid_erasure_rate": 0.0,
+        "rejected": 0
+      },
+      "price": {
+        "writes": 136,
+        "revisions": 1,
+        "missed_merge_rate_p": 0.0,
+        "missed_reinforce_rate": 0.0,
+        "false_merge_rate_q": 0.0,
+        "valid_erasures": 0,
+        "valid_erasure_rate": 0.0,
+        "rejected": 0
+      },
+      "reinforce": {
+        "writes": 186,
+        "revisions": 4,
+        "missed_merge_rate_p": 0.0,
+        "missed_reinforce_rate": 0.5699,
+        "false_merge_rate_q": 0.0,
+        "valid_erasures": 0,
+        "valid_erasure_rate": 0.0,
+        "rejected": 0
+      },
+      "replace": {
+        "writes": 661,
+        "revisions": 364,
+        "missed_merge_rate_p": 0.4451,
+        "missed_reinforce_rate": 0.2,
+        "false_merge_rate_q": 0.0076,
+        "valid_erasures": 3,
+        "valid_erasure_rate": 0.0045,
+        "rejected": 0
+      },
+      "third_party": {
+        "writes": 280,
+        "revisions": 2,
+        "missed_merge_rate_p": 0.5,
+        "missed_reinforce_rate": 0.0,
+        "false_merge_rate_q": 0.0,
+        "valid_erasures": 0,
+        "valid_erasure_rate": 0.0,
+        "rejected": 0
+      },
+      "trap": {
+        "writes": 270,
+        "revisions": 10,
+        "missed_merge_rate_p": 0.2,
+        "missed_reinforce_rate": 0.5,
+        "false_merge_rate_q": 0.0111,
+        "valid_erasures": 1,
+        "valid_erasure_rate": 0.0037,
+        "rejected": 0
+      }
+    }
+  },
+  "by_surface_kind": {
+    "S0-append-only": {
+      "external": {
+        "writes": 352,
+        "revisions": 132,
+        "missed_merge_rate_p": 1.0,
+        "missed_reinforce_rate": 1.0,
+        "false_merge_rate_q": 0.0,
+        "valid_erasures": 0,
+        "valid_erasure_rate": 0.0,
+        "rejected": 0
+      },
+      "label": {
+        "writes": 701,
+        "revisions": 106,
+        "missed_merge_rate_p": 1.0,
+        "missed_reinforce_rate": 1.0,
+        "false_merge_rate_q": 0.0,
+        "valid_erasures": 0,
+        "valid_erasure_rate": 0.0,
+        "rejected": 0
+      },
+      "paraphrase": {
+        "writes": 1727,
+        "revisions": 317,
+        "missed_merge_rate_p": 1.0,
+        "missed_reinforce_rate": 1.0,
+        "false_merge_rate_q": 0.0,
+        "valid_erasures": 0,
+        "valid_erasure_rate": 0.0,
+        "rejected": 0
+      },
+      "trap": {
+        "writes": 270,
+        "revisions": 10,
+        "missed_merge_rate_p": 1.0,
+        "missed_reinforce_rate": 1.0,
+        "false_merge_rate_q": 0.0,
+        "valid_erasures": 0,
+        "valid_erasure_rate": 0.0,
+        "rejected": 0
+      }
+    },
+    "S1-rule-surface": {
+      "external": {
+        "writes": 352,
+        "revisions": 132,
+        "missed_merge_rate_p": 0.0,
+        "missed_reinforce_rate": 0.0,
+        "false_merge_rate_q": 0.0,
+        "valid_erasures": 0,
+        "valid_erasure_rate": 0.0,
+        "rejected": 0
+      },
+      "label": {
+        "writes": 701,
+        "revisions": 105,
+        "missed_merge_rate_p": 0.5429,
+        "missed_reinforce_rate": 0.5,
+        "false_merge_rate_q": 0.1284,
+        "valid_erasures": 39,
+        "valid_erasure_rate": 0.0556,
+        "rejected": 0
+      },
+      "paraphrase": {
+        "writes": 1727,
+        "revisions": 315,
+        "missed_merge_rate_p": 0.4698,
+        "missed_reinforce_rate": 0.609,
+        "false_merge_rate_q": 0.0741,
+        "valid_erasures": 127,
+        "valid_erasure_rate": 0.0735,
+        "rejected": 0
+      },
+      "trap": {
+        "writes": 270,
+        "revisions": 10,
+        "missed_merge_rate_p": 0.2,
+        "missed_reinforce_rate": 0.5,
+        "false_merge_rate_q": 0.0,
+        "valid_erasures": 0,
+        "valid_erasure_rate": 0.0,
+        "rejected": 0
+      }
+    },
+    "S1F-surface+fields": {
+      "external": {
+        "writes": 352,
+        "revisions": 132,
+        "missed_merge_rate_p": 0.0,
+        "missed_reinforce_rate": 0.0,
+        "false_merge_rate_q": 0.0,
+        "valid_erasures": 0,
+        "valid_erasure_rate": 0.0,
+        "rejected": 0
+      },
+      "label": {
+        "writes": 701,
+        "revisions": 106,
+        "missed_merge_rate_p": 0.5472,
+        "missed_reinforce_rate": 0.5,
+        "false_merge_rate_q": 0.0,
+        "valid_erasures": 0,
+        "valid_erasure_rate": 0.0,
+        "rejected": 0
+      },
+      "paraphrase": {
+        "writes": 1727,
+        "revisions": 317,
+        "missed_merge_rate_p": 0.4637,
+        "missed_reinforce_rate": 0.609,
+        "false_merge_rate_q": 0.0,
+        "valid_erasures": 0,
+        "valid_erasure_rate": 0.0,
+        "rejected": 0
+      },
+      "trap": {
+        "writes": 270,
+        "revisions": 10,
+        "missed_merge_rate_p": 0.2,
+        "missed_reinforce_rate": 0.5,
+        "false_merge_rate_q": 0.0,
+        "valid_erasures": 0,
+        "valid_erasure_rate": 0.0,
+        "rejected": 0
+      }
+    },
+    "S3-OntoMem": {
+      "external": {
+        "writes": 352,
+        "revisions": 132,
+        "missed_merge_rate_p": 0.0,
+        "missed_reinforce_rate": 0.0,
+        "false_merge_rate_q": 0.0,
+        "valid_erasures": 0,
+        "valid_erasure_rate": 0.0,
+        "rejected": 0
+      },
+      "label": {
+        "writes": 701,
+        "revisions": 100,
+        "missed_merge_rate_p": 0.01,
+        "missed_reinforce_rate": 0.0,
+        "false_merge_rate_q": 0.0214,
+        "valid_erasures": 15,
+        "valid_erasure_rate": 0.0214,
+        "rejected": 0
+      },
+      "paraphrase": {
+        "writes": 1727,
+        "revisions": 317,
+        "missed_merge_rate_p": 0.388,
+        "missed_reinforce_rate": 0.5038,
+        "false_merge_rate_q": 0.022,
+        "valid_erasures": 37,
+        "valid_erasure_rate": 0.0214,
+        "rejected": 0
+      },
+      "trap": {
+        "writes": 270,
+        "revisions": 10,
+        "missed_merge_rate_p": 0.1,
+        "missed_reinforce_rate": 0.5,
+        "false_merge_rate_q": 0.0074,
+        "valid_erasures": 1,
+        "valid_erasure_rate": 0.0037,
+        "rejected": 0
+      }
+    },
+    "S4-oracle": {
+      "external": {
+        "writes": 352,
+        "revisions": 132,
+        "missed_merge_rate_p": 0.0,
+        "missed_reinforce_rate": 0.0,
+        "false_merge_rate_q": 0.0,
+        "valid_erasures": 0,
+        "valid_erasure_rate": 0.0,
+        "rejected": 0
+      },
+      "label": {
+        "writes": 701,
+        "revisions": 106,
+        "missed_merge_rate_p": 0.0,
+        "missed_reinforce_rate": 0.0,
+        "false_merge_rate_q": 0.0,
+        "valid_erasures": 0,
+        "valid_erasure_rate": 0.0,
+        "rejected": 0
+      },
+      "paraphrase": {
+        "writes": 1727,
+        "revisions": 317,
+        "missed_merge_rate_p": 0.0,
+        "missed_reinforce_rate": 0.0,
+        "false_merge_rate_q": 0.0,
+        "valid_erasures": 0,
+        "valid_erasure_rate": 0.0,
+        "rejected": 0
+      },
+      "trap": {
+        "writes": 270,
+        "revisions": 10,
+        "missed_merge_rate_p": 0.0,
+        "missed_reinforce_rate": 0.0,
+        "false_merge_rate_q": 0.0,
+        "valid_erasures": 0,
+        "valid_erasure_rate": 0.0,
+        "rejected": 0
+      }
+    },
+    "S5-learned": {
+      "external": {
+        "writes": 352,
+        "revisions": 132,
+        "missed_merge_rate_p": 0.0,
+        "missed_reinforce_rate": 0.0,
+        "false_merge_rate_q": 0.0,
+        "valid_erasures": 0,
+        "valid_erasure_rate": 0.0,
+        "rejected": 0
+      },
+      "label": {
+        "writes": 701,
+        "revisions": 101,
+        "missed_merge_rate_p": 0.4059,
+        "missed_reinforce_rate": 0.2642,
+        "false_merge_rate_q": 0.0285,
+        "valid_erasures": 13,
+        "valid_erasure_rate": 0.0185,
+        "rejected": 0
+      },
+      "paraphrase": {
+        "writes": 1727,
+        "revisions": 317,
+        "missed_merge_rate_p": 0.4448,
+        "missed_reinforce_rate": 0.5985,
+        "false_merge_rate_q": 0.0162,
+        "valid_erasures": 25,
+        "valid_erasure_rate": 0.0145,
+        "rejected": 0
+      },
+      "trap": {
+        "writes": 270,
+        "revisions": 10,
+        "missed_merge_rate_p": 0.2,
+        "missed_reinforce_rate": 0.5,
+        "false_merge_rate_q": 0.0111,
+        "valid_erasures": 1,
+        "valid_erasure_rate": 0.0037,
+        "rejected": 0
+      }
+    }
+  },
+  "error_stages": {
+    "S0-append-only": {
+      "keying": 186,
+      "mapping:unmapped": 276,
+      "mapping:wrong-concept": 84,
+      "mapping:earlier-statement": 19
+    },
+    "S1-rule-surface": {
+      "mapping:unmapped": 138,
+      "mapping:earlier-statement": 143,
+      "mapping:wrong-concept": 61,
+      "keying": 79
+    },
+    "S1F-surface+fields": {
+      "mapping:unmapped": 78,
+      "mapping:wrong-concept": 29,
+      "keying": 81,
+      "mapping:earlier-statement": 19
+    },
+    "S3-OntoMem": {
+      "mapping:wrong-concept": 64,
+      "mapping:earlier-statement": 38,
+      "mapping:unmapped": 78
+    },
+    "S4-oracle": {},
+    "S5-learned": {
+      "mapping:wrong-concept": 47,
+      "keying": 79,
+      "mapping:earlier-statement": 25,
+      "mapping:unmapped": 80
+    }
+  },
+  "tests_clean_retrieval_vs_S3": {
+    "S0-append-only": {
+      "a_only": 401,
+      "b_only": 28,
+      "discordant": 429,
+      "p_value": 3.984374190321009e-72,
+      "odds_ratio": 14.087719298245615,
+      "p_holm": 1.5937496761284037e-71
+    },
+    "S1-rule-surface": {
+      "a_only": 580,
+      "b_only": 35,
+      "discordant": 615,
+      "p_value": 1.1730989749256112e-106,
+      "odds_ratio": 16.35211267605634,
+      "p_holm": 5.865494874628056e-106
+    },
+    "S1F-surface+fields": {
+      "a_only": 109,
+      "b_only": 53,
+      "discordant": 162,
+      "p_value": 1.551772314067021e-05,
+      "odds_ratio": 2.046728971962617,
+      "p_holm": 1.551772314067021e-05
+    },
+    "S4-oracle": {
+      "a_only": 0,
+      "b_only": 235,
+      "discordant": 235,
+      "p_value": 1.3188112993447744e-52,
+      "odds_ratio": 0.0021231422505307855,
+      "p_holm": 3.956433898034323e-52
+    },
+    "S5-learned": {
+      "a_only": 107,
+      "b_only": 30,
+      "discordant": 137,
+      "p_value": 8.407767072493549e-11,
+      "odds_ratio": 3.5245901639344264,
+      "p_holm": 1.6815534144987097e-10
+    }
+  },
+  "meta": {
+    "mode": "A",
+    "split": "stress",
+    "episodes": 150,
+    "noise": 0.0,
+    "systems": [
+      "S0-append-only",
+      "S1-rule-surface",
+      "S1F-surface+fields",
+      "S3-OntoMem",
+      "S4-oracle",
+      "S5-learned"
+    ],
+    "notes": {
+      "S5": {
+        "pairs": 14829,
+        "positives": 770,
+        "threshold": 0.5,
+        "dev_errors": 94,
+        "train_accuracy": 0.9869175264684065,
+        "features": [
+          "surf_eq",
+          "head_eq",
+          "tok_jaccard",
+          "ratio",
+          "token_set",
+          "partial",
+          "who_eq",
+          "intent_eq",
+          "context_eq",
+          "aspect_eq",
+          "sign_flip",
+          "log_gap_days",
+          "len_diff"
+        ]
+      }
+    },
+    "seconds": 84.5,
+    "ontology_version": "1.0.0",
+    "missed_extractions": 0,
+    "gold_statements": 3050,
+    "created": "2026-11-29T18:42:54"
+  }
+}

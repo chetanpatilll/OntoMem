@@ -12,7 +12,7 @@ runs. Development used the train and dev splits only; Gate G2 (`make gate-g2`) r
 | RQ3 | Which components carry the effect? | H3: −SKOS hurts exception cases most; −intent hurts Paris-type cases; −SHACL raises corrupt writes | **Supported:** −SKOS +6.6 pts harmful; −intent −11.5 pts clean with 11.8% contamination; −SHACL +3.4 pts stale under noise |
 | RQ4 | Does cleaner memory improve downstream outcomes? | H4: lower stale exposure → higher NDCG@5 and fewer harmful suggestions | **Supported:** NDCG@5 0.992 (S3) vs 0.905 (S1); harmful@5 0.5% vs 1.3% |
 | RQ5 | Can the ontology grow without breaking consistency? | H5: evolution raises coverage with no rise in false merges | **Supported:** mapped 89% → 99.8%; q 0.13% → 0.07% |
-| RQ6 | Does it meet serving deadlines and scale? | H6: read p95 < 50 ms at 10k statements; write p95 < 200 ms (excl. LLM) | **Supported, narrowly:** read p95 47 ms, write p95 0.28 ms |
+| RQ6 | Does it meet serving deadlines and scale? | H6: read p95 < 50 ms at 10k statements; write p95 < 200 ms (excl. LLM) | **Supported:** read p95 15–36 ms across runs (also right after a write), write p95 0.15 ms. Originally 47 ms; the read path was optimised in Nov 2026 |
 
 ## Data: PrefRev v2
 
@@ -70,3 +70,26 @@ so differences come only from keying.
 - The small user study, Wikidata alignment and a Locust load test were cut, in the planned cut order.
   RQ6 is answered with an in-process scale benchmark (`evaluation/scale.py`) instead of HTTP load.
 - S2/S2b and PERMA answer accuracy require a language model and were not run.
+
+## Added after the test results were known (November 2026)
+
+These were added after the pre-registered results above had been computed and inspected. They are
+reported as secondary analyses and must not be read as pre-registered tests.
+
+- **S1F (surface phrase + who/aspect/intent/context).** A fairer deterministic baseline than S1: it has
+  OntoMem's 5-part key but keys *what* by the normalised phrase instead of a concept, so S1F vs S3
+  isolates what the ontology adds and S1 vs S1F what the key fields add.
+- **Paraphrase-stress split (`stress.jsonl`, 150 users).** Same generator and held-out templates as the
+  test split, but every statement about a concept with a paraphrase bank uses a paraphrase (57% of
+  statements, against 4.4% in the test split). The extra paraphrases (`prefrev/stress.py`) were written by
+  an AI assistant, not by people outside the team, and were not run through the mapper before being
+  fixed; 26 drafts that turned out to be ontology labels were removed, not replaced. The main splits are
+  unchanged byte for byte (same checksums).
+- **Code changes made before these reruns** (all motivated by hand-written sentences, none by test-split
+  items): the mapper no longer maps a phrase to a concept its modifier removes ("vegan cheese" is not
+  Cheese, "gluten-free food" is not Gluten); the rule extractor handles "could never eat", subject
+  carry-over ("I love sushi but hate wasabi"), comma lists, "it" referring to the previous object,
+  "I'm X-free", and ignores reported beliefs about the user ("my friend thinks I love jazz"). On the dev
+  and train splits extraction misses were unchanged (3 of 1,001 and 15 of 2,936).
+- **Scale benchmark** now also measures a read immediately after a write (nothing derived can be reused),
+  which the original benchmark did not.

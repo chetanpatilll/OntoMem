@@ -40,6 +40,7 @@ from .systems import (
     append_only,
     oracle,
     sim_llm,
+    surface_fields_key,
     surface_key,
 )
 
@@ -320,6 +321,8 @@ def build_systems(names: list[str], onto: Ontology, train_eps: list[dict] | None
             systems.append(append_only())
         elif n == "S1":
             systems.append(surface_key())
+        elif n == "S1F":
+            systems.append(surface_fields_key())
         elif n == "S3":
             systems.append(OntoMemSystem(onto))
         elif n == "S4":
@@ -363,7 +366,7 @@ def evaluate(mode: str = "A", split: str = "test", systems: list[str] | None = N
     onto = default_ontology()
     gold_onto = extended_ontology(onto)
     eps = load(data, split)[:limit] if limit else load(data, split)
-    names = systems or ["S0", "S1", "S3", "S4", "S5", "ablations"]
+    names = systems or ["S0", "S1", "S1F", "S3", "S4", "S5", "ablations"]
     train_eps = load(data, "train") if "S5" in names else None
     dev_eps = load(data, "dev") if "S5" in names else None
     syss, info = build_systems(names, onto, train_eps, dev_eps, mode, gold_onto)
@@ -459,7 +462,7 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--mode", default="A", choices=["A", "B"])
     ap.add_argument("--split", default="test")
-    ap.add_argument("--systems", default="S0,S1,S3,S4,S5,ablations")
+    ap.add_argument("--systems", default="S0,S1,S1F,S3,S4,S5,ablations")
     ap.add_argument("--data", default=str(DEFAULT_DATA))
     ap.add_argument("--out", default=None)
     ap.add_argument("--noise", type=float, default=0.0)

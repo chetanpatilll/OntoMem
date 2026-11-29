@@ -1,0 +1,40 @@
+{
+  "generator": "prefrev-2.0",
+  "seed": 7,
+  "split": "stress",
+  "paraphrase_rate": 1.0,
+  "paraphrase_source": "prefrev/stress.py (AI-written, not human-validated) + spec.PARAPHRASES",
+  "episodes": 150,
+  "turns": 3712,
+  "statements": 3050,
+  "probes": 1579,
+  "turns_by_case": {
+    "trap": 270,
+    "exception": 342,
+    "noise": 662,
+    "coverage": 352,
+    "third_party": 280,
+    "intent": 236,
+    "replace": 661,
+    "price": 136,
+    "broad_override": 357,
+    "reinforce": 186,
+    "context": 230
+  },
+  "expected_rules": {
+    "NEW": 2229,
+    "R4": 197,
+    "R2": 437,
+    "R1": 565,
+    "R5": 256,
+    "R6": 140,
+    "R3": 140
+  },
+  "surface_kinds": {
+    "trap": 270,
+    "paraphrase": 1727,
+    "external": 352,
+    "label": 701
+  },
+  "sha256": "d70f60b33944fcf7"
+}

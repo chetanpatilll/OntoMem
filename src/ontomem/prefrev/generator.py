@@ -85,10 +85,15 @@ class PlannedTurn:
 
 
 class Generator:
-    def __init__(self, seed: int = 7, ontology: Ontology | None = None) -> None:
+    def __init__(self, seed: int = 7, ontology: Ontology | None = None, paraphrase_rate: float = 0.3,
+                 extra_paraphrases: dict[str, list[str]] | None = None) -> None:
         self.seed = seed
         self.onto = ontology or default_ontology()
         self.gold_onto = extended_ontology(self.onto)
+        # defaults reproduce the released splits byte for byte; the stress split raises both
+        self.paraphrase_rate = paraphrase_rate
+        self.paraphrases = {c: list(spec.PARAPHRASES.get(c, [])) + list((extra_paraphrases or {}).get(c, []))
+                            for c in set(spec.PARAPHRASES) | set(extra_paraphrases or {})}
         self._check_spec()
 
     def _check_spec(self) -> None:
@@ -103,7 +108,8 @@ class Generator:
         for cid, surface, parent in spec.EXTERNAL:
             assert cid not in self.onto and parent in self.onto, cid
             assert norm(surface) not in lex, f"external surface '{surface}' is an ontology label"
-        for c, ps in spec.PARAPHRASES.items():
+        for c, ps in self.paraphrases.items():
+            assert c in self.onto, f"paraphrase concept {c} not in ontology"
             for p in ps:
                 assert norm(p) not in lex, f"paraphrase '{p}' is an ontology label - not held out"
 
@@ -111,8 +117,8 @@ class Generator:
     def surface(self, rng: random.Random, concept: str, allow_paraphrase: bool = True) -> tuple[str, str]:
         if concept not in self.onto:
             return next(s for c, s, _ in spec.EXTERNAL if c == concept), "external"
-        if allow_paraphrase and concept in spec.PARAPHRASES and rng.random() < 0.3:
-            return rng.choice(spec.PARAPHRASES[concept]), "paraphrase"
+        if allow_paraphrase and concept in self.paraphrases and rng.random() < self.paraphrase_rate:
+            return rng.choice(self.paraphrases[concept]), "paraphrase"
         c = self.onto.concepts[concept]
         labels = [c.label] * 3 + [a for a in c.alt_labels if len(a) > 2 and not a.isupper()]
         return rng.choice(labels), "label"
@@ -284,7 +290,7 @@ class Generator:
     # ----------------------------------------------------------- episodes
     def episode(self, index: int, split: str) -> dict[str, Any]:
         rng = random.Random(f"{self.seed}-{split}-{index}")
-        tset = "B" if split == "test" else "A"
+        tset = "B" if split in ("test", "stress") else "A"  # the stress split uses the held-out templates
         n_cases = rng.randint(7, 12)
         kinds = list(CASE_WEIGHTS)
         cases = [self.case(rng, rng.choices(kinds, weights=[CASE_WEIGHTS[k] for k in kinds])[0], f"c{i}", tset)
@@ -384,6 +390,23 @@ def write(out_dir: str | Path, seed: int = 7, sizes: dict[str, int] | None = Non
     return manifest
 
 
+def write_stress(out_dir: str | Path, seed: int = 7, n: int = 150) -> dict[str, Any]:
+    """The paraphrase-stress split (see prefrev/stress.py): test templates, a paraphrase wherever one exists."""
+    from .stress import STRESS_PARAPHRASES
+
+    gen = Generator(seed, paraphrase_rate=1.0, extra_paraphrases=STRESS_PARAPHRASES)
+    eps = [gen.episode(i, "stress") for i in range(n)]
+    out = Path(out_dir)
+    out.mkdir(parents=True, exist_ok=True)
+    blob = "\n".join(json.dumps(e) for e in eps) + "\n"
+    (out / "stress.jsonl").write_text(blob)
+    manifest = {"generator": GENERATOR_VERSION, "seed": seed, "split": "stress", "paraphrase_rate": 1.0,
+                "paraphrase_source": "prefrev/stress.py (AI-written, not human-validated) + spec.PARAPHRASES",
+                **summarize(eps), "sha256": hashlib.sha256(blob.encode()).hexdigest()[:16]}
+    (out / "stress_manifest.json").write_text(json.dumps(manifest, indent=2))
+    return manifest
+
+
 def summarize(eps: list[dict]) -> dict[str, Any]:
     from collections import Counter
 
@@ -414,9 +437,12 @@ def main() -> None:
     ap.add_argument("--train", type=int, default=150)
     ap.add_argument("--dev", type=int, default=50)
     ap.add_argument("--test", type=int, default=150)
+    ap.add_argument("--stress", type=int, default=0, help="also write the paraphrase-stress split with this many users")
     a = ap.parse_args()
     m = write(a.out, a.seed, {"train": a.train, "dev": a.dev, "test": a.test})
     print(json.dumps(m, indent=2))
+    if a.stress:
+        print(json.dumps(write_stress(a.out, a.seed, a.stress), indent=2))
 
 
 if __name__ == "__main__":

@@ -36,6 +36,34 @@ GENERIC = {
 }
 FILLER = {"anything", "something", "everything", "thing", "stuff", "lot", "very", "really", "much"}
 
+# Modifiers that say the thing *lacks* (or only imitates) what its head word names. Head-final
+# mapping alone would turn "vegan cheese" into Cheese, so "avoid dairy" + "love vegan cheese"
+# became an R2 exception that let real cheese through. The values are the concepts the modifier
+# removes; HEAD means "the head concept itself" (imitation crab is not crab).
+HEAD = "__head__"
+SUBSTITUTE_MODIFIERS: dict[str, set[str]] = {
+    "vegan": {"Meat", "Seafood", "Dairy"},
+    "plant based": {"Meat", "Seafood", "Dairy"},
+    "vegetarian": {"Meat", "Seafood"},
+    "veggie": {"Meat", "Seafood"},
+    "veg": {"Meat", "Seafood"},
+    "meatless": {"Meat"},
+    "fake": {HEAD},
+    "faux": {HEAD},
+    "mock": {HEAD},
+    "imitation": {HEAD},
+    "lab grown": {HEAD},
+    "virgin": {"Alcohol"},  # a virgin mojito has no alcohol
+    # plant milks are not dairy
+    "oat": {"Dairy"}, "almond": {"Dairy"}, "soy": {"Dairy"}, "soya": {"Dairy"}, "coconut": {"Dairy"},
+    "cashew": {"Dairy"}, "hemp": {"Dairy"}, "rice": {"Dairy"}, "pea": {"Dairy"},
+}
+# "non-alcoholic", "non-dairy": the word after "non" names what is removed
+NON_WORDS: dict[str, set[str]] = {
+    "alcoholic": {"Alcohol"}, "alcohol": {"Alcohol"}, "dairy": {"Dairy"}, "veg": {"VegetarianFood"},
+    "vegetarian": {"VegetarianFood"}, "meat": {"Meat"}, "spicy": {"SpicyFood"}, "fried": {"FriedFood"},
+}
+
 
 @dataclass
 class Mapping:
@@ -77,12 +105,18 @@ class ConceptMapper:
         if dehyph in self._lex_nohyphen:
             return Mapping(self._lex_nohyphen[dehyph], 1.0, "exact", dehyph)
         toks = dehyph.split()
+        # "pizza without cheese": what follows "without" is removed, never the head
+        if "without" in toks[1:]:
+            toks = toks[: toks.index("without", 1)]
         cands: list[tuple[int, int, str, str]] = []  # (end, length, ngram, concept)
         for i in range(len(toks)):
             for j in range(i + 1, min(len(toks), i + self._max_n) + 1):
                 ng = " ".join(toks[i:j])
                 if ng in self._lex_nohyphen:
                     cands.append((j, j - i, ng, self._lex_nohyphen[ng]))
+        mod = self._modifiers(toks)
+        if mod is not None:
+            return mod
         specific = [c for c in cands if c[2] not in GENERIC]
         if specific:
             end, length, ng, cid = max(specific, key=lambda c: (c[0], c[1]))
@@ -105,6 +139,67 @@ class ConceptMapper:
                 return em
         core = " ".join(t for t in toks if t not in FILLER and t not in GENERIC) or phrase
         return Mapping(UNMAPPED + core, 0.0, "unmapped")
+
+    # -------------------------------------------------------------- modifiers
+    def _modifiers(self, toks: list[str]) -> Mapping | None:
+        """Handle "X-free ...", "non-X ...", "vegan/fake/oat ... <head>" (``None`` = no such modifier).
+
+        The head concept is kept only when it is not one of the things the modifier removes
+        ("gluten-free pasta" is still pasta; "vegan cheese" is not dairy). Otherwise, or when
+        nothing but the modifier is left ("gluten-free food", "dairy-free"), the phrase stays
+        unmapped and goes to the review queue - never to the removed concept itself, which would
+        invert the meaning ("I only eat gluten-free food" must not become "likes gluten")."""
+        removed: set[str] = set()
+        used: set[int] = set()
+        privative = False
+        i = 0
+        while i < len(toks):
+            two = " ".join(toks[i:i + 2])
+            if i + 1 < len(toks) and toks[i + 1] == "free":  # "gluten free", "nut free"
+                privative = True
+                c = self._lex_nohyphen.get(toks[i]) or self._lex_nohyphen.get(toks[i].rstrip("s"))
+                if c:
+                    removed.add(c)
+                used |= {i, i + 1}
+                i += 2
+                continue
+            if toks[i] == "non" and i + 1 < len(toks):  # "non dairy", "non alcoholic"
+                privative = True
+                removed |= NON_WORDS.get(toks[i + 1], set())
+                c = self._lex_nohyphen.get(toks[i + 1])
+                if c:
+                    removed.add(c)
+                used |= {i, i + 1}
+                i += 2
+                continue
+            if two in SUBSTITUTE_MODIFIERS:
+                removed |= SUBSTITUTE_MODIFIERS[two]
+                used |= {i, i + 1}
+                i += 2
+                continue
+            if toks[i] in SUBSTITUTE_MODIFIERS and i + 1 < len(toks):
+                removed |= SUBSTITUTE_MODIFIERS[toks[i]]
+                used.add(i)
+            i += 1
+        if not used:
+            return None
+        # the head must come after the modifier and must not overlap it
+        last_mod = max(used)
+        heads = []
+        for i in range(last_mod + 1, len(toks)):
+            for j in range(i + 1, min(len(toks), i + self._max_n) + 1):
+                ng = " ".join(toks[i:j])
+                if ng in self._lex_nohyphen and ng not in GENERIC:
+                    heads.append((j, j - i, ng, self._lex_nohyphen[ng]))
+        core = " ".join(t for t in toks if t not in FILLER) or " ".join(toks)
+        if not heads:
+            if privative or removed & {HEAD}:
+                return Mapping(UNMAPPED + core, 0.0, "modifier")
+            return None  # "vegetarian sausages": the modifier itself is the only concept - map normally
+        _, _, ng, cid = max(heads, key=lambda c: (c[0], c[1]))
+        if HEAD in removed or any(cid == r or self.ontology.narrower_than(cid, r) for r in removed if r != HEAD):
+            return Mapping(UNMAPPED + core, 0.0, "modifier")
+        return Mapping(cid, 0.8, "head", ng)
 
     # -------------------------------------------------------------- fallbacks
     def _fuzzy(self, phrase: str) -> Mapping | None:

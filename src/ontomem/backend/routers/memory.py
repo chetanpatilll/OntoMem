@@ -89,11 +89,14 @@ def chat(body: ChatIn, request: Request, acc=Depends(current_account)):
     return _chat(_app(request), acc, body)
 
 
-@router.get("/chat/stream")
-async def chat_stream(request: Request, text: str, ts: str | None = None, acc=Depends(current_account)):
-    """Server-sent events: one event per pipeline stage, so the UI can animate the inspector."""
+@router.post("/chat/stream")
+async def chat_stream(body: ChatIn, request: Request, acc=Depends(current_account)):
+    """Server-sent events: one event per pipeline stage, so the UI can animate the inspector.
+
+    POST with a JSON body (read it with ``fetch`` and a stream reader): the message and the token
+    stay out of the URL, so they never reach access logs or browser history."""
     st = _app(request)
-    result = _chat(st, acc, ChatIn(text=text, ts=ts))
+    result = await asyncio.to_thread(_chat, st, acc, body)
 
     async def gen():
         tr = result["trace"]
@@ -268,7 +271,8 @@ def erase(request: Request, acc=Depends(current_account)):
     st = _app(request)
     with st.lock:
         n = st.engine.erase(acc["id"])
-    return {"erased_events": n, "tombstone": True}
+        removed = st.forget_proposal_sources(acc["id"])
+    return {"erased_events": n, "tombstone": True, "review_items_removed": removed}
 
 
 @router.post("/me/reset-demo")

@@ -1,18 +1,19 @@
-import { createContext, useContext, useEffect, useState } from 'react'
+import { Suspense, createContext, lazy, useContext, useEffect, useState } from 'react'
 import { NavLink, Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { api, getToken, setToken } from './api'
-import { Icon } from './ui'
+import { Icon, Loading } from './ui'
 import Login from './pages/Login'
 import Chat from './pages/Chat'
-import MemoryGraph from './pages/MemoryGraph'
-import Timeline from './pages/Timeline'
-import Compare from './pages/Compare'
-import Scenarios from './pages/Scenarios'
-import Ontology from './pages/Ontology'
-import Evaluation from './pages/Evaluation'
-import DataPage from './pages/DataPage'
+// Pages other than chat load on first visit: the graph (Cytoscape) and charts (Recharts) are most of the bundle.
+const MemoryGraph = lazy(() => import('./pages/MemoryGraph'))
+const Timeline = lazy(() => import('./pages/Timeline'))
+const Compare = lazy(() => import('./pages/Compare'))
+const Scenarios = lazy(() => import('./pages/Scenarios'))
+const Ontology = lazy(() => import('./pages/Ontology'))
+const Evaluation = lazy(() => import('./pages/Evaluation'))
+const DataPage = lazy(() => import('./pages/DataPage'))
 
-export interface Account { id: string; username: string; display_name: string; is_demo: number }
+export interface Account { id: string; username: string; display_name: string; is_demo: number; is_admin?: boolean }
 interface AuthCtx { account: Account | null; signIn: (token: string, a: Account) => void; signOut: () => void }
 const Ctx = createContext<AuthCtx>({ account: null, signIn: () => {}, signOut: () => {} })
 export const useAuth = () => useContext(Ctx)
@@ -75,6 +76,7 @@ export default function App() {
         </aside>
         <main className="main">
           <button className="btn menu-btn" onClick={() => setOpen(true)} aria-label="Open navigation"><Icon name="menu" /> Menu</button>
+          <Suspense fallback={<Loading />}>
           <Routes>
             <Route path="/chat" element={<Chat />} />
             <Route path="/memory" element={<MemoryGraph />} />
@@ -86,6 +88,7 @@ export default function App() {
             <Route path="/data" element={<DataPage />} />
             <Route path="*" element={<Navigate to="/chat" replace />} />
           </Routes>
+          </Suspense>
         </main>
       </div>
     </Ctx.Provider>

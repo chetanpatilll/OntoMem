@@ -24,7 +24,7 @@ ontology:
 	$(PY) scripts/build_ontology.py
 
 prefrev:
-	$(PY) -m ontomem.prefrev.generator --out src/ontomem/data/prefrev --seed 7
+	$(PY) -m ontomem.prefrev.generator --out src/ontomem/data/prefrev --seed 7 --stress 150
 
 validate:
 	$(PY) -m ontomem.prefrev.validate src/ontomem/data/prefrev
@@ -36,6 +36,8 @@ bench:
 	$(PY) -m ontomem.evaluation.runner --mode A --out $(RESULTS)/modeA
 	$(PY) -m ontomem.evaluation.runner --mode B --out $(RESULTS)/modeB
 	$(PY) -m ontomem.evaluation.runner --mode A --noise 0.15 --systems shacl --out $(RESULTS)/noise
+	$(PY) -m ontomem.evaluation.runner --mode A --split stress --systems S0,S1,S1F,S3,S4,S5 --out $(RESULTS)/stressA
+	$(PY) -m ontomem.evaluation.runner --mode B --split stress --systems S0,S1,S1F,S3,S4,S5 --out $(RESULTS)/stressB
 	$(PY) -m ontomem.evaluation.evolution --out $(RESULTS)/evolution
 	$(PY) -m ontomem.evaluation.scale --out $(RESULTS)/scale
 

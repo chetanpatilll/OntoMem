@@ -23,7 +23,10 @@ class Polarity(str, Enum):
 
     @property
     def sign(self) -> int:
-        return {"likes": 1, "dislikes": -1, "avoids": -1, "neutral": 0}[self.value]
+        return _SIGN[self.value]
+
+
+_SIGN = {"likes": 1, "dislikes": -1, "avoids": -1, "neutral": 0}
 
 
 class Aspect(str, Enum):

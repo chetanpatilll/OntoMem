@@ -20,12 +20,16 @@ PrefRev test split: 150 synthetic users, 2,986 statements, 1,506 probes, every g
 |---|---:|---:|---:|---:|---:|
 | S0 append-only | 100% | 0.0% | 37.1% | 62.9% (59.6–66.4) | 0.5% |
 | S1 rule extractor, surface key | 44.6% | 6.9% | 19.7% | 52.3% (48.7–55.6) | 1.3% |
+| S1F surface key + who/aspect/intent/context (no ontology) | 44.5% | 0.0% | 19.3% | 80.7% (78.2–83.4) | 0.5% |
 | S5 learned keyer (no ontology) | 30.2% | 0.9% | 14.1% | 84.6% (82.1–87.1) | 0.5% |
 | **S3 OntoMem** | **1.9%** | **0.13%** | **1.3%** | **98.5% (97.4–99.4)** | 0.5% |
 | S4 oracle keys | 0% | 0% | 0% | 100% | 0% |
 
 *Gold-extraction setting (isolates the key decision). OntoMem vs every baseline: McNemar, Holm-corrected p < 10⁻⁴⁰.*
 
+- **What each part adds:** the 5-part key alone (S1 → S1F) is worth 28.4 points of clean retrieval; the ontology on top of it
+  (S1F → S3) another 17.8, almost all by cutting missed merges from 44.5% to 1.9%. Keying the surface phrase never merges two
+  different slots (q = 0), so the ontology costs a little: q = 0.13%.
 - **All remaining OntoMem errors are concept-mapping misses** on unusual paraphrases (14 of 2,986 writes). There are zero keying or rule errors.
 - **End-to-end from raw text**, OntoMem reaches 60.8% clean retrieval vs 61.3% for oracle keys given the same extractor (p = 0.12, not significant). Extraction recall, not keying, is the remaining bottleneck.
 - **Ablation:** removing *who*, *context* or *intent* from the key costs 14.8, 12.2 and 11.5 points of clean retrieval. Removing the SKOS hierarchy adds 6.6 points of harmful suggestions (dishes the user avoids). Removing rule R3 adds 2.1.
@@ -33,7 +37,11 @@ PrefRev test split: 150 synthetic users, 2,986 statements, 1,506 probes, every g
 - **Theory:** a closed-form model of stale exposure as a function of *p* and *q* matches simulation within 0.75 points on average.
 - **Ontology evolution:** growing the ontology from training conversations raises mapped statements from 89% to 99.8% and halves false merges.
 - **Verification:** the Python reasoner and an independent ASP (clingo) encoding agree on 3,000 random histories (42,539 events). The cross-check found one real bug in each implementation during development.
-- **Scale:** at 10,000 statements (about 6,400 live slots), write p95 is 0.28 ms and read p95 is 47 ms.
+- **Paraphrase stress test** (secondary, added after the main results): when 57% of statements are paraphrases instead of
+  4%, OntoMem still leads (85.1% clean vs 81.6% for S1F and 80.2% for S5, p < 10⁻⁴), but its missed merges rise to 22%.
+  Unseen paraphrases are the method's weak point; see [`docs/evaluation_protocol.md`](docs/evaluation_protocol.md).
+- **Scale:** at 10,000 statements (about 6,450 live slots), write p95 is 0.15 ms and read p95 is 15–36 ms across runs on one
+  laptop, also when the read comes straight after a write (50 ms target).
 
 Full numbers: [`results/`](results/) · figures: [`results/figures/`](results/figures/) · method: [`docs/evaluation_protocol.md`](docs/evaluation_protocol.md).
 
@@ -53,6 +61,9 @@ make backend          # :8000
 make frontend         # :5173 (proxies /api to :8000)
 ```
 
+**Accounts and roles.** Demo mode (the default) seeds the demo accounts and lets them review ontology changes. For a real
+deployment set `ONTOMEM_DEMO=0` and list reviewers in `ONTOMEM_ADMINS=alice,bob`; only reviewers can change the shared ontology.
+
 **Docker:** `docker compose up --build`. Add `--profile llm` to also start Ollama.
 
 No GPU, no internet and no language model are needed for the demo, the tests or the main experiments.
@@ -61,7 +72,7 @@ No GPU, no internet and no language model are needed for the demo, the tests or 
 
 ```bash
 make reproduce     # ~2 minutes: ontology -> PrefRev -> validation -> ASP cross-check -> all experiments -> figures
-make test          # 77 tests, including property-based invariants (Hypothesis) and Python-vs-ASP differential tests
+make test          # 159 tests + 3 known limits, incl. property-based invariants, Python-vs-ASP differential tests, security and safety
 make gate-g2       # the Week-6 decision gate, on the dev split
 ```
 
@@ -110,6 +121,9 @@ old value. See [`docs/formal_semantics.md`](docs/formal_semantics.md).
 ## Honest limits
 
 - PrefRev is synthetic and team-authored. Held-out test templates, a coverage split and paraphrase banks reduce, but cannot remove, the risk that the benchmark suits the method.
+- Unseen paraphrases: on the paraphrase-stress split OntoMem misses 39% of the 317 revisions phrased as paraphrases.
+  A character-similarity fallback was tried and rejected: calibrated on the ontology's own labels it was
+  right only 69% of the time, and a wrong concept is a false merge. Embeddings (with a model) or ontology review are the fix.
 - The offline rule extractor misses about 18% of test-split statements, whose phrasings have no cue it knows. That is why the end-to-end numbers are lower for every system.
 - LLM-based baselines (S2, S2b) and LLM extraction are implemented but not evaluated here.
 - The base paper and several 2026 references post-date the tools used to build this. Metric definitions follow the project slides and are isolated in `evaluation/metrics.py` for checking against the paper.

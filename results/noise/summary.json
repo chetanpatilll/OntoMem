@@ -18,8 +18,8 @@
       "mean_block_size": 2.59,
       "ndcg5": 0.9621,
       "harmful5": 0.0259,
-      "ms_per_write": 0.0243,
-      "ms_per_probe": 0.2121,
+      "ms_per_write": 0.0313,
+      "ms_per_probe": 0.3509,
       "usage": {
         "rejected": 0,
         "repaired": 451
@@ -59,8 +59,8 @@
       "mean_block_size": 2.61,
       "ndcg5": 0.9599,
       "harmful5": 0.0292,
-      "ms_per_write": 0.021,
-      "ms_per_probe": 0.2035,
+      "ms_per_write": 0.0575,
+      "ms_per_probe": 0.6756,
       "usage": {
         "rejected": 0,
         "repaired": 0
@@ -421,10 +421,10 @@
       "S3 -SHACL"
     ],
     "notes": {},
-    "seconds": 3.8,
+    "seconds": 10.6,
     "ontology_version": "1.0.0",
     "missed_extractions": 0,
     "gold_statements": 2986,
-    "created": "2026-11-10T04:11:47"
+    "created": "2026-11-29T18:41:28"
   }
 }

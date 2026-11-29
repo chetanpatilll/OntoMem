@@ -40,6 +40,15 @@ DOMAIN_WORDS = {
 }
 DOMAIN_RE = {d: re.compile(p) for d, p in DOMAIN_WORDS.items()}
 
+# A request made for several people at once ("dinner ideas for us", "what should we cook for the
+# family", "for my wife and me"). Everyone's hard constraints must hold, not just the asker's.
+GROUP_RE = re.compile(
+    r"\b(?:for (?:the )?(?:both|all|two|three|four) of us|for us|for (?:the (?:whole )?)?family|family (?:dinner|lunch|meal|"
+    r"trip|holiday|outing|night)s?|what (?:should|can|could|shall) we|where (?:should|can|could|shall) we|"
+    r"(?:my|our) \w+ and (?:me|i)\b|me and (?:my|our) \w+|together|with (?:my|our|the) (?:wife|husband|partner|"
+    r"spouse|kids|children|son|daughter|family|parents|mom|mum|dad))\b")
+HOUSEHOLD = ("partner", "child", "parent", "sibling")  # who "us" / "the family" covers when nobody is named
+
 
 @dataclass
 class Query:
@@ -49,9 +58,22 @@ class Query:
     context: str = Context.ANY.value
     who: str = SELF
     intent: str = Intent.STANDING.value
+    # other people the request is also for; "household" = whoever of HOUSEHOLD the memory knows about
+    group: list[str] = field(default_factory=list)
 
     def to_dict(self) -> dict[str, Any]:
         return self.__dict__.copy()
+
+    def members(self, mem: UserMemory | None = None) -> list[str]:
+        """Everyone whose preferences count for this request, the asker first."""
+        out = [self.who]
+        for g in self.group:
+            if g == "household":
+                known = {w for (w, _a, _i) in mem.by_frame if any(mem.by_frame[(w, _a, _i)].values())} if mem else set()
+                out += [r for r in HOUSEHOLD if r in known]
+            else:
+                out.append(g)
+        return list(dict.fromkeys(out))
 
 
 @dataclass
@@ -124,8 +146,12 @@ class Retriever:
             if d and d not in q.domains:
                 q.domains.append(d)
         q.context = context or next((c for c, rx in CONTEXT_RE if rx.search(t)), Context.ANY.value)
+        group = bool(GROUP_RE.search(t))
+        named = [role for role, rx in ROLE_RE if rx.search(t)]
         if who:
             q.who = who
+        elif group:
+            q.group = named or ["household"]  # "for my wife and me" -> partner; "for us" -> the household
         else:
             m = re.search(r"\bfor (?:my|our) ", t)
             if m:
@@ -203,9 +229,10 @@ class Retriever:
         for c in query.concepts:
             targets |= self.ontology.expand(c) if self.reasoner.config.use_hierarchy else {c}
         domains = set(query.domains)
+        members = set(query.members(mem))
         items = []
         for n in mem.active():
-            if n.key.who != query.who:
+            if n.key.who not in members:
                 continue
             try:
                 applies = Context(query.context).subsumed_by(Context(n.key.context))
@@ -234,6 +261,7 @@ class Retriever:
             items.append({"node": n, "relevance": round(rel, 3), "confidence": conf, "value": rel * (0.5 + conf), "cost": cost, "line": line})
         chosen = pack(items, budget_tokens)
         chosen.sort(key=lambda it: -it["value"])
+        chosen_ids = {it["node"].id for it in chosen}
         return {
             "query": query.to_dict(),
             "budget_tokens": budget_tokens,
@@ -245,7 +273,7 @@ class Retriever:
                  "confidence": it["confidence"], "cost": it["cost"]}
                 for it in chosen
             ],
-            "dropped": [it["node"].id for it in items if it not in chosen],
+            "dropped": [it["node"].id for it in items if it["node"].id not in chosen_ids],
         }
 
     def line(self, n: PreferenceNode, mem: UserMemory) -> str:
@@ -274,6 +302,17 @@ def pack(items: list[dict[str, Any]], budget: int) -> list[dict[str, Any]]:
         return []
     if sum(it["cost"] for it in items) <= budget:
         return list(items)
+    # Exact reduction: at most budget // c items of cost c fit, and an optimal packing that uses k
+    # items of cost c can always use the k most valuable ones. Everything else can be dropped first.
+    by_cost: dict[int, list[dict[str, Any]]] = {}
+    for it in items:
+        by_cost.setdefault(it["cost"], []).append(it)
+    keep: list[dict[str, Any]] = []
+    for c, group in by_cost.items():
+        if c <= budget:
+            keep += sorted(group, key=lambda x: -x["value"])[: budget // c]
+    order = {id(it): i for i, it in enumerate(items)}
+    items = sorted(keep, key=lambda it: order[id(it)])  # original order: identical tie-breaking
     if len(items) * budget > 2_000_000:
         out, used = [], 0
         for it in sorted(items, key=lambda x: -x["value"] / x["cost"]):

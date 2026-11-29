@@ -5,8 +5,8 @@ import { Empty, ErrorBox, Loading, PageHead, useApi } from '../ui'
 
 const css = (n: string) => getComputedStyle(document.documentElement).getPropertyValue(n).trim()
 const SERIES = ['#2a78d6', '#eb6834', '#1baf7a', '#eda100']
-const MAIN = ['S0-append-only', 'S1-rule-surface', 'S5-learned', 'S3-OntoMem', 'S4-oracle']
-const NAMES: Record<string, string> = { 'S0-append-only': 'S0 append-only', 'S1-rule-surface': 'S1 rule surface key', 'S5-learned': 'S5 learned keyer',
+const MAIN = ['S0-append-only', 'S1-rule-surface', 'S1F-surface+fields', 'S5-learned', 'S3-OntoMem', 'S4-oracle']
+const NAMES: Record<string, string> = { 'S0-append-only': 'S0 append-only', 'S1-rule-surface': 'S1 rule surface key', 'S1F-surface+fields': 'S1F surface key + fields', 'S5-learned': 'S5 learned keyer',
   'S3-OntoMem': 'S3 OntoMem', 'S4-oracle': 'S4 oracle keys' }
 const COLS: [string, string, (x: any) => string][] = [
   ['missed_merge_rate_p', 'Missed merges p', x => pct(x)], ['false_merge_rate_q', 'False merges q', x => pct(x, 2)],
@@ -297,7 +297,7 @@ function Run() {
     const id = setInterval(() => api(`/api/eval/runs/${job.id}`).then(setJob).catch(() => {}), 800)
     return () => clearInterval(id)
   }, [job])
-  const all = ['S0', 'S1', 'S3', 'S4', 'S5', 'ablations', 'S2', 'S2b']
+  const all = ['S0', 'S1', 'S1F', 'S3', 'S4', 'S5', 'ablations', 'S2', 'S2b']
   async function start() {
     setError(null)
     try { setJob(await api('/api/eval/runs', { method: 'POST', body: { mode, systems, limit, noise } })) } catch (e: any) { setError(e.message) }

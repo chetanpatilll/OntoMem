@@ -15,11 +15,15 @@ Partly, and we say so. Mitigations:
 
 The residual errors are exactly where you would expect circularity to be exposed: unseen paraphrases. The honest claim is
 *"given a concept hierarchy that covers the domain, deterministic keying is near-oracle"*. How much coverage costs is
-measured in RQ5.
+measured in RQ5. A paraphrase-stress split (57% paraphrases instead of 4%, added afterwards and labelled as such) shows the
+cost: OntoMem still leads (85.1% clean vs 81.6% for the best baseline) but misses 22% of merges. Only 75% of test statements use
+an exact ontology label, so say this before the examiner does.
 
 **Q3. Is the gain from the ontology, or just from being deterministic?**
-That is RQ2. S1 is deterministic too (surface key) and gets 52% clean retrieval. S5 learns from 14,829 labelled pairs
-without the ontology and gets 85%. OntoMem gets 98.5%. S2b (an LLM constrained to ontology candidates) is implemented to
+That is RQ2. S1 is deterministic too (surface key) and gets 52% clean retrieval. S1F has OntoMem's whole 5-part key but no
+ontology (the phrase stands in for the concept) and gets 80.7%: the key structure is worth about 28 points, the ontology
+about 18 more, almost all from fewer missed merges (44.5% → 1.9%). S5 learns from 14,829 labelled pairs without the
+ontology and gets 85%. OntoMem gets 98.5%. S2b (an LLM constrained to ontology candidates) is implemented to
 separate "who chooses the concept" from "having a hierarchy". It needs an LLM run.
 
 **Q4. How do you know your rules are correct?**
@@ -70,8 +74,10 @@ Approving them raised mapped coverage from 89% to 99.8%, and false merges *fell*
 re-keyed by an event, so history stays replayable.
 
 **Q12. Does it scale?**
-At 10,000 statements (about 6,400 live slots), a write takes 0.28 ms (p95) and a full read (parse, recall, rank, explain)
-takes 47 ms (p95), just inside the 50 ms target. The read path scans all active nodes; a domain index would make it
+At 10,000 statements (about 6,450 live slots), a write takes 0.15 ms (p95) and a full read (parse, recall, rank, explain)
+takes 15–36 ms (p95, varies by run), also when the read comes straight after a write, against a 50 ms target. (Before the
+November 2026 optimisation it was 47 ms: the open clarification questions were recomputed on every read; they are now cached
+until the memory changes.) The read path scans all active nodes; a domain index would make it
 sub-linear. That is listed as future work.
 
 **Q13. Privacy?**

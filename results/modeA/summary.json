@@ -18,8 +18,8 @@
       "mean_block_size": 3.49,
       "ndcg5": 0.9758,
       "harmful5": 0.0053,
-      "ms_per_write": 0.0042,
-      "ms_per_probe": 0.2541,
+      "ms_per_write": 0.0138,
+      "ms_per_probe": 0.8968,
       "usage": {},
       "stale_exposure_ci": [
         0.3359,
@@ -56,8 +56,8 @@
       "mean_block_size": 3.18,
       "ndcg5": 0.9053,
       "harmful5": 0.0133,
-      "ms_per_write": 0.0072,
-      "ms_per_probe": 0.2395,
+      "ms_per_write": 0.0237,
+      "ms_per_probe": 0.8206,
       "usage": {},
       "stale_exposure_ci": [
         0.1686,
@@ -74,6 +74,44 @@
       "missed_merge_rate_p_ci": [
         0.4008,
         0.4876
+      ]
+    },
+    {
+      "system": "S1F-surface+fields",
+      "writes": 2986,
+      "revisions": 517,
+      "missed_merge_rate_p": 0.4449,
+      "missed_reinforce_rate": 0.4435,
+      "false_merge_rate_q": 0.0,
+      "valid_erasures": 0,
+      "valid_erasure_rate": 0.0,
+      "rejected": 0,
+      "probes": 1506,
+      "stale_exposure": 0.1932,
+      "contamination": 0.0,
+      "completeness": 1.0,
+      "clean_retrieval": 0.8068,
+      "mean_block_size": 3.06,
+      "ndcg5": 0.98,
+      "harmful5": 0.0053,
+      "ms_per_write": 0.0205,
+      "ms_per_probe": 0.7691,
+      "usage": {},
+      "stale_exposure_ci": [
+        0.1666,
+        0.2182
+      ],
+      "clean_retrieval_ci": [
+        0.782,
+        0.8338
+      ],
+      "false_merge_rate_q_ci": [
+        0.0,
+        0.0
+      ],
+      "missed_merge_rate_p_ci": [
+        0.4,
+        0.4873
       ]
     },
     {
@@ -94,8 +132,8 @@
       "mean_block_size": 2.71,
       "ndcg5": 0.9924,
       "harmful5": 0.0053,
-      "ms_per_write": 0.0211,
-      "ms_per_probe": 0.2268,
+      "ms_per_write": 0.0331,
+      "ms_per_probe": 0.436,
       "usage": {
         "rejected": 0,
         "repaired": 0
@@ -135,8 +173,8 @@
       "mean_block_size": 2.69,
       "ndcg5": 1.0,
       "harmful5": 0.0,
-      "ms_per_write": 0.0048,
-      "ms_per_probe": 0.2491,
+      "ms_per_write": 0.01,
+      "ms_per_probe": 0.564,
       "usage": {},
       "stale_exposure_ci": [
         0.0,
@@ -173,8 +211,8 @@
       "mean_block_size": 2.91,
       "ndcg5": 0.9815,
       "harmful5": 0.0053,
-      "ms_per_write": 0.6534,
-      "ms_per_probe": 0.3051,
+      "ms_per_write": 4.2982,
+      "ms_per_probe": 0.7383,
       "usage": {},
       "stale_exposure_ci": [
         0.1163,
@@ -211,8 +249,8 @@
       "mean_block_size": 2.71,
       "ndcg5": 0.9466,
       "harmful5": 0.071,
-      "ms_per_write": 0.0141,
-      "ms_per_probe": 0.1551,
+      "ms_per_write": 0.0497,
+      "ms_per_probe": 0.5789,
       "usage": {
         "rejected": 0,
         "repaired": 0
@@ -252,8 +290,8 @@
       "mean_block_size": 2.77,
       "ndcg5": 0.9846,
       "harmful5": 0.0053,
-      "ms_per_write": 0.018,
-      "ms_per_probe": 0.2053,
+      "ms_per_write": 0.0535,
+      "ms_per_probe": 0.7597,
       "usage": {
         "rejected": 0,
         "repaired": 0
@@ -293,8 +331,8 @@
       "mean_block_size": 2.64,
       "ndcg5": 0.9771,
       "harmful5": 0.012,
-      "ms_per_write": 0.0237,
-      "ms_per_probe": 0.2661,
+      "ms_per_write": 0.0549,
+      "ms_per_probe": 0.7101,
       "usage": {
         "rejected": 0,
         "repaired": 0
@@ -334,8 +372,8 @@
       "mean_block_size": 2.64,
       "ndcg5": 0.9565,
       "harmful5": 0.0166,
-      "ms_per_write": 0.0182,
-      "ms_per_probe": 0.1941,
+      "ms_per_write": 0.054,
+      "ms_per_probe": 0.6791,
       "usage": {
         "rejected": 0,
         "repaired": 0
@@ -375,8 +413,8 @@
       "mean_block_size": 2.64,
       "ndcg5": 0.9753,
       "harmful5": 0.0053,
-      "ms_per_write": 0.0178,
-      "ms_per_probe": 0.1987,
+      "ms_per_write": 0.0544,
+      "ms_per_probe": 0.6978,
       "usage": {
         "rejected": 0,
         "repaired": 0
@@ -416,8 +454,8 @@
       "mean_block_size": 2.71,
       "ndcg5": 0.9819,
       "harmful5": 0.0259,
-      "ms_per_write": 0.0156,
-      "ms_per_probe": 0.2068,
+      "ms_per_write": 0.0504,
+      "ms_per_probe": 0.7594,
       "usage": {
         "rejected": 0,
         "repaired": 0
@@ -642,6 +680,108 @@
         "false_merge_rate_q": 0.004,
         "valid_erasures": 1,
         "valid_erasure_rate": 0.004,
+        "rejected": 0
+      }
+    },
+    "S1F-surface+fields": {
+      "broad_override": {
+        "writes": 255,
+        "revisions": 39,
+        "missed_merge_rate_p": 0.641,
+        "missed_reinforce_rate": 0.6552,
+        "false_merge_rate_q": 0.0,
+        "valid_erasures": 0,
+        "valid_erasure_rate": 0.0,
+        "rejected": 0
+      },
+      "context": {
+        "writes": 238,
+        "revisions": 3,
+        "missed_merge_rate_p": 0.3333,
+        "missed_reinforce_rate": 0.0,
+        "false_merge_rate_q": 0.0,
+        "valid_erasures": 0,
+        "valid_erasure_rate": 0.0,
+        "rejected": 0
+      },
+      "coverage": {
+        "writes": 361,
+        "revisions": 130,
+        "missed_merge_rate_p": 0.0,
+        "missed_reinforce_rate": 0.0,
+        "false_merge_rate_q": 0.0,
+        "valid_erasures": 0,
+        "valid_erasure_rate": 0.0,
+        "rejected": 0
+      },
+      "exception": {
+        "writes": 382,
+        "revisions": 3,
+        "missed_merge_rate_p": 0.6667,
+        "missed_reinforce_rate": 0.6667,
+        "false_merge_rate_q": 0.0,
+        "valid_erasures": 0,
+        "valid_erasure_rate": 0.0,
+        "rejected": 0
+      },
+      "intent": {
+        "writes": 272,
+        "revisions": 3,
+        "missed_merge_rate_p": 0.3333,
+        "missed_reinforce_rate": 0.0,
+        "false_merge_rate_q": 0.0,
+        "valid_erasures": 0,
+        "valid_erasure_rate": 0.0,
+        "rejected": 0
+      },
+      "price": {
+        "writes": 136,
+        "revisions": 1,
+        "missed_merge_rate_p": 1.0,
+        "missed_reinforce_rate": 1.0,
+        "false_merge_rate_q": 0.0,
+        "valid_erasures": 0,
+        "valid_erasure_rate": 0.0,
+        "rejected": 0
+      },
+      "reinforce": {
+        "writes": 184,
+        "revisions": 4,
+        "missed_merge_rate_p": 0.5,
+        "missed_reinforce_rate": 0.6196,
+        "false_merge_rate_q": 0.0,
+        "valid_erasures": 0,
+        "valid_erasure_rate": 0.0,
+        "rejected": 0
+      },
+      "replace": {
+        "writes": 616,
+        "revisions": 330,
+        "missed_merge_rate_p": 0.6,
+        "missed_reinforce_rate": 0.0,
+        "false_merge_rate_q": 0.0,
+        "valid_erasures": 0,
+        "valid_erasure_rate": 0.0,
+        "rejected": 0
+      },
+      "third_party": {
+        "writes": 292,
+        "revisions": 0,
+        "missed_merge_rate_p": null,
+        "missed_reinforce_rate": null,
+        "false_merge_rate_q": 0.0,
+        "valid_erasures": 0,
+        "valid_erasure_rate": 0.0,
+        "rejected": 0
+      },
+      "trap": {
+        "writes": 250,
+        "revisions": 4,
+        "missed_merge_rate_p": 0.0,
+        "missed_reinforce_rate": 0.0,
+        "false_merge_rate_q": 0.0,
+        "valid_erasures": 0,
+        "valid_erasure_rate": 0.0,
         "rejected": 0
       }
     },
@@ -1649,6 +1789,48 @@
         "rejected": 0
       }
     },
+    "S1F-surface+fields": {
+      "external": {
+        "writes": 361,
+        "revisions": 130,
+        "missed_merge_rate_p": 0.0,
+        "missed_reinforce_rate": 0.0,
+        "false_merge_rate_q": 0.0,
+        "valid_erasures": 0,
+        "valid_erasure_rate": 0.0,
+        "rejected": 0
+      },
+      "label": {
+        "writes": 2244,
+        "revisions": 363,
+        "missed_merge_rate_p": 0.584,
+        "missed_reinforce_rate": 0.5987,
+        "false_merge_rate_q": 0.0,
+        "valid_erasures": 0,
+        "valid_erasure_rate": 0.0,
+        "rejected": 0
+      },
+      "paraphrase": {
+        "writes": 131,
+        "revisions": 20,
+        "missed_merge_rate_p": 0.9,
+        "missed_reinforce_rate": 0.8,
+        "false_merge_rate_q": 0.0,
+        "valid_erasures": 0,
+        "valid_erasure_rate": 0.0,
+        "rejected": 0
+      },
+      "trap": {
+        "writes": 250,
+        "revisions": 4,
+        "missed_merge_rate_p": 0.0,
+        "missed_reinforce_rate": 0.0,
+        "false_merge_rate_q": 0.0,
+        "valid_erasures": 0,
+        "valid_erasure_rate": 0.0,
+        "rejected": 0
+      }
+    },
     "S3-OntoMem": {
       "external": {
         "writes": 361,
@@ -2041,6 +2223,12 @@
       "mapping:earlier-statement": 206,
       "mapping:wrong-concept": 4
     },
+    "S1F-surface+fields": {
+      "mapping:unmapped": 5,
+      "keying": 220,
+      "mapping:wrong-concept": 3,
+      "mapping:earlier-statement": 2
+    },
     "S3-OntoMem": {
       "mapping:unmapped": 5,
       "mapping:wrong-concept": 5,
@@ -2091,7 +2279,7 @@
       "discordant": 539,
       "p_value": 4.55421890851725e-117,
       "odds_ratio": 215.0,
-      "p_holm": 4.0987970176655245e-116
+      "p_holm": 4.5542189085172494e-116
     },
     "S1-rule-surface": {
       "a_only": 697,
@@ -2099,7 +2287,15 @@
       "discordant": 699,
       "p_value": 7.243955727691817e-152,
       "odds_ratio": 279.0,
-      "p_holm": 7.243955727691817e-151
+      "p_holm": 7.968351300460999e-151
+    },
+    "S1F-surface+fields": {
+      "a_only": 270,
+      "b_only": 2,
+      "discordant": 272,
+      "p_value": 6.005320932232513e-59,
+      "odds_ratio": 108.2,
+      "p_holm": 5.404788839009261e-58
     },
     "S4-oracle": {
       "a_only": 0,
@@ -2174,6 +2370,7 @@
     "systems": [
       "S0-append-only",
       "S1-rule-surface",
+      "S1F-surface+fields",
       "S3-OntoMem",
       "S4-oracle",
       "S5-learned",
@@ -2208,10 +2405,10 @@
         ]
       }
     },
-    "seconds": 26.9,
+    "seconds": 115.9,
     "ontology_version": "1.0.0",
     "missed_extractions": 0,
     "gold_statements": 2986,
-    "created": "2026-11-10T04:11:13"
+    "created": "2026-11-29T18:39:05"
   }
 }

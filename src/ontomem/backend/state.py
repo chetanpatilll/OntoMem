@@ -4,6 +4,12 @@ Everything persists under ``ONTOMEM_HOME`` (default ``./var``):
   events.sqlite      - the event log (source of truth for every memory)
   app.sqlite         - accounts, ontology proposals, evaluation runs
   ontology/          - evolved ontology versions (concepts-<version>.ttl) + changelog
+
+Roles: an account is an *admin* (may change the shared ontology and see every review item) when
+its username is listed in ``ONTOMEM_ADMINS`` (comma-separated). In demo mode (``ONTOMEM_DEMO``
+unset or ``1``) the seeded demo accounts are admins too, so the review screen works out of the box.
+For a real deployment set ``ONTOMEM_DEMO=0`` (no demo accounts, no demo admins) and list the
+reviewers in ``ONTOMEM_ADMINS``.
 """
 
 from __future__ import annotations
@@ -14,7 +20,8 @@ import sqlite3
 import threading
 import time
 import uuid
-from datetime import datetime
+from collections import deque
+from datetime import datetime, timedelta
 from importlib import resources
 from pathlib import Path
 from typing import Any
@@ -28,6 +35,16 @@ from ..core.ontology import Ontology, default_ontology
 from ..evolve import Evolver, Proposal
 
 HOME = Path(os.environ.get("ONTOMEM_HOME", "var"))
+MAX_RUNNING_JOBS = 2  # evaluation runs executing at once, server-wide
+MAX_RUNNING_JOBS_PER_USER = 1
+
+
+def demo_mode() -> bool:
+    return os.environ.get("ONTOMEM_DEMO", "1").strip().lower() not in ("0", "false", "no", "off")
+
+
+def admin_usernames() -> set[str]:
+    return {u.strip().lower() for u in os.environ.get("ONTOMEM_ADMINS", "").split(",") if u.strip()}
 
 APP_SCHEMA = """
 CREATE TABLE IF NOT EXISTS accounts (
@@ -38,6 +55,10 @@ CREATE TABLE IF NOT EXISTS proposals (
     id TEXT PRIMARY KEY, surface TEXT NOT NULL, kind TEXT NOT NULL, payload TEXT NOT NULL,
     status TEXT NOT NULL, created_at TEXT NOT NULL, decided_at TEXT, decided_by TEXT, occurrences INTEGER DEFAULT 1
 );
+CREATE TABLE IF NOT EXISTS proposal_sources (
+    proposal_id TEXT NOT NULL, user_id TEXT NOT NULL, occurrences INTEGER NOT NULL DEFAULT 1,
+    PRIMARY KEY (proposal_id, user_id)
+);
 CREATE TABLE IF NOT EXISTS eval_runs (
     id TEXT PRIMARY KEY, params TEXT NOT NULL, status TEXT NOT NULL, progress TEXT, result_dir TEXT,
     created_at TEXT NOT NULL, finished_at TEXT, error TEXT, created_by TEXT
@@ -47,6 +68,37 @@ CREATE TABLE IF NOT EXISTS eval_runs (
 
 def _data(name: str) -> Path:
     return Path(str(resources.files("ontomem") / "data" / name))
+
+
+class RateLimiter:
+    """In-memory sliding window: at most ``limit`` hits per ``window`` for one key."""
+
+    def __init__(self, limit: int, window: timedelta) -> None:
+        self.limit, self.window = limit, window
+        self.hits: dict[str, deque[datetime]] = {}
+        self._lock = threading.Lock()
+
+    def _live(self, key: str, now: datetime) -> deque[datetime]:
+        q = self.hits.setdefault(key, deque())
+        while q and now - q[0] > self.window:
+            q.popleft()
+        return q
+
+    def blocked(self, key: str) -> bool:
+        with self._lock:
+            q = self._live(key, datetime.now())
+            if not q:
+                self.hits.pop(key, None)
+            return len(q) >= self.limit
+
+    def hit(self, key: str) -> None:
+        with self._lock:
+            now = datetime.now()
+            self._live(key, now).append(now)
+
+    def clear(self, key: str) -> None:
+        with self._lock:
+            self.hits.pop(key, None)
 
 
 class AppState:
@@ -69,7 +121,10 @@ class AppState:
         self.requests = 0
         self.request_ms = 0.0
         self.jobs: dict[str, dict[str, Any]] = {}
-        if seed_demo:
+        self._load_jobs()
+        self.login_failures = RateLimiter(int(os.environ.get("ONTOMEM_LOGIN_ATTEMPTS", 5)), timedelta(minutes=15))
+        self.registrations = RateLimiter(int(os.environ.get("ONTOMEM_REGISTER_PER_HOUR", 30)), timedelta(hours=1))
+        if seed_demo and demo_mode():
             self.seed_demo_accounts()
 
     # ------------------------------------------------------------ ontology
@@ -117,7 +172,15 @@ class AppState:
 
     def account(self, uid: str) -> dict | None:
         r = self._one("SELECT id, username, display_name, created_at, is_demo FROM accounts WHERE id=?", (uid,))
-        return dict(r) if r else None
+        if not r:
+            return None
+        d = dict(r)
+        d["is_admin"] = self.is_admin(d)
+        return d
+
+    @staticmethod
+    def is_admin(acc: dict) -> bool:
+        return acc["username"].lower() in admin_usernames() or (demo_mode() and bool(acc.get("is_demo")))
 
     def account_by_name(self, username: str) -> sqlite3.Row | None:
         return self._one("SELECT * FROM accounts WHERE username=?", (username.lower(),))
@@ -157,33 +220,107 @@ class AppState:
 
     def _collect_proposals(self) -> int:
         added = 0
-        seen: dict[str, int] = {}
+        seen: dict[str, dict[str, int]] = {}  # phrase -> user id -> occurrences
         for rec in self.engine.unmapped_log:
             s = str(rec.get("surface") or "").strip().lower()
             if s:
-                seen[s] = seen.get(s, 0) + 1
+                per_user = seen.setdefault(s, {})
+                uid = str(rec.get("user_id") or "")
+                per_user[uid] = per_user.get(uid, 0) + 1
         self.engine.unmapped_log.clear()
-        for s, n in seen.items():
+        for s, per_user in seen.items():
+            n = sum(per_user.values())
             row = self.db.execute("SELECT id, occurrences FROM proposals WHERE surface=? AND status='pending'", (s,)).fetchone()
             if row:
-                self.db.execute("UPDATE proposals SET occurrences=? WHERE id=?", (row["occurrences"] + n, row["id"]))
-                continue
-            need, why = self.evolver.needs_review(s)
-            if not need:
-                continue
-            props = [p.to_dict() for p in self.evolver.propose(s)] + [p.to_dict() for p in self.evolver.alias_candidates(s)]
-            self.db.execute(
-                "INSERT INTO proposals (id, surface, kind, payload, status, created_at, occurrences) VALUES (?,?,?,?,?,?,?)",
-                (f"pr-{uuid.uuid4().hex[:8]}", s, why, json.dumps(props), "pending", datetime.now().isoformat(timespec="seconds"), n),
-            )
-            added += 1
+                pid = row["id"]
+                self.db.execute("UPDATE proposals SET occurrences=? WHERE id=?", (row["occurrences"] + n, pid))
+            else:
+                need, why = self.evolver.needs_review(s)
+                if not need:
+                    continue
+                props = [p.to_dict() for p in self.evolver.propose(s)] + [p.to_dict() for p in self.evolver.alias_candidates(s)]
+                pid = f"pr-{uuid.uuid4().hex[:8]}"
+                self.db.execute(
+                    "INSERT INTO proposals (id, surface, kind, payload, status, created_at, occurrences) VALUES (?,?,?,?,?,?,?)",
+                    (pid, s, why, json.dumps(props), "pending", datetime.now().isoformat(timespec="seconds"), n),
+                )
+                added += 1
+            for uid, k in per_user.items():
+                self.db.execute(
+                    "INSERT INTO proposal_sources (proposal_id, user_id, occurrences) VALUES (?,?,?) "
+                    "ON CONFLICT(proposal_id, user_id) DO UPDATE SET occurrences = occurrences + excluded.occurrences",
+                    (pid, uid, k),
+                )
         self.db.commit()
         return added
 
-    def proposals(self, status: str | None = None) -> list[dict]:
-        q = "SELECT * FROM proposals" + (" WHERE status=?" if status else "") + " ORDER BY occurrences DESC, created_at DESC"
-        rows = self._all(q, (status,) if status else ())
+    def forget_proposal_sources(self, user_id: str) -> int:
+        """Erasure: drop this user's contribution to pending proposals. A proposal whose phrase came
+        only from this user disappears entirely. Returns the number of proposals removed."""
+        with self.lock:
+            rows = self.db.execute(
+                "SELECT s.proposal_id, s.occurrences FROM proposal_sources s JOIN proposals p ON p.id = s.proposal_id "
+                "WHERE s.user_id=? AND p.status='pending'", (user_id,)).fetchall()
+            removed = 0
+            for r in rows:
+                pid = r["proposal_id"]
+                self.db.execute("DELETE FROM proposal_sources WHERE proposal_id=? AND user_id=?", (pid, user_id))
+                left = self.db.execute("SELECT COUNT(*) FROM proposal_sources WHERE proposal_id=?", (pid,)).fetchone()[0]
+                if left == 0:
+                    self.db.execute("DELETE FROM proposals WHERE id=?", (pid,))
+                    removed += 1
+                else:
+                    self.db.execute("UPDATE proposals SET occurrences = MAX(0, occurrences - ?) WHERE id=?", (r["occurrences"], pid))
+            self.db.execute("DELETE FROM proposal_sources WHERE user_id=?", (user_id,))
+            self.db.commit()
+            return removed
+
+    def proposals(self, status: str | None = None, user_id: str | None = None) -> list[dict]:
+        """Every proposal (reviewers), or only those whose phrase came from ``user_id`` (everyone else)."""
+        where: list[str] = []
+        args: list[Any] = []
+        if status:
+            where.append("status=?")
+            args.append(status)
+        if user_id is not None:
+            where.append("id IN (SELECT proposal_id FROM proposal_sources WHERE user_id=?)")
+            args.append(user_id)
+        q = ("SELECT * FROM proposals" + (" WHERE " + " AND ".join(where) if where else "")
+             + " ORDER BY occurrences DESC, created_at DESC")
+        rows = self._all(q, tuple(args))
         return [{**dict(r), "payload": json.loads(r["payload"])} for r in rows]
+
+    # ------------------------------------------------------------ eval jobs
+    def _load_jobs(self) -> None:
+        """Evaluation runs survive restarts. A run still going when the server stopped is marked interrupted."""
+        for r in self._all("SELECT * FROM eval_runs ORDER BY created_at"):
+            job: dict[str, Any] = {
+                "id": r["id"], "params": json.loads(r["params"]), "status": r["status"], "progress": r["progress"],
+                "created_at": r["created_at"], "finished_at": r["finished_at"], "by": r["created_by"], "error": r["error"],
+            }
+            summary = Path(r["result_dir"]) / "summary.json" if r["result_dir"] else None
+            if job["status"] == "done" and summary and summary.exists():
+                s = json.loads(summary.read_text())
+                job["summary"] = {"meta": s["meta"], "table": s["table"], "tests": s.get("tests_clean_retrieval_vs_S3", {})}
+            if job["status"] == "running":
+                job.update(status="interrupted", progress="server restarted before the run finished")
+                self.save_job(job)
+            self.jobs[job["id"]] = job
+
+    def save_job(self, job: dict[str, Any], result_dir: str | None = None) -> None:
+        with self.lock:
+            self.db.execute(
+                "INSERT INTO eval_runs (id, params, status, progress, result_dir, created_at, finished_at, error, created_by) "
+                "VALUES (?,?,?,?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET status=excluded.status, "
+                "progress=excluded.progress, finished_at=excluded.finished_at, error=excluded.error, "
+                "result_dir=COALESCE(excluded.result_dir, eval_runs.result_dir)",
+                (job["id"], json.dumps(job["params"]), job["status"], job.get("progress"), result_dir,
+                 job["created_at"], job.get("finished_at"), job.get("error"), job.get("by")),
+            )
+            self.db.commit()
+
+    def running_jobs(self, by: str | None = None) -> int:
+        return sum(1 for j in self.jobs.values() if j["status"] == "running" and (by is None or j.get("by") == by))
 
     def decide(self, pid: str, choice: int | None, approve: bool, reviewer: str,
                parent: str | None = None, label: str | None = None) -> dict:

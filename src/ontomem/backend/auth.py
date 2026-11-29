@@ -27,7 +27,8 @@ def issue(account: dict[str, Any]) -> str:
 
 
 def current_account(request: Request, cred: HTTPAuthorizationCredentials | None = Depends(bearer)) -> dict[str, Any]:
-    token = cred.credentials if cred else request.query_params.get("token")  # EventSource can't set headers
+    # Header only: a token in the URL would end up in access logs and browser history.
+    token = cred.credentials if cred else None
     if not token:
         raise HTTPException(401, "missing bearer token")
     try:
@@ -39,4 +40,11 @@ def current_account(request: Request, cred: HTTPAuthorizationCredentials | None 
     acc = request.app.state.app.account(claims["sub"])
     if acc is None:
         raise HTTPException(401, "account no longer exists")
+    return acc
+
+
+def admin_account(acc: dict[str, Any] = Depends(current_account)) -> dict[str, Any]:
+    """Only reviewers may change what is shared by every user (the ontology)."""
+    if not acc.get("is_admin"):
+        raise HTTPException(403, "only reviewers (ONTOMEM_ADMINS) can do this")
     return acc

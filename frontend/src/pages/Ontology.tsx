@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { api, fmtDateTime } from '../api'
 import { Empty, ErrorBox, Loading, PageHead, useApi } from '../ui'
+import { useAuth } from '../App'
 
 interface TreeNode { id: string; label: string; alt_labels: string[]; children: TreeNode[] }
 
@@ -112,6 +113,8 @@ function Mapper() {
 }
 
 function Review({ onChange }: { onChange: () => void }) {
+  const { account } = useAuth()
+  const reviewer = !!account?.is_admin
   const props = useApi<any[]>('/api/ontology/proposals', { status: 'pending' })
   const [busy, setBusy] = useState<string | null>(null)
   const [msg, setMsg] = useState<string | null>(null)
@@ -128,6 +131,7 @@ function Review({ onChange }: { onChange: () => void }) {
   return (
     <div className="stack">
       <p className="muted" style={{ margin: 0 }}>Phrases from real conversations that the ontology does not cover, or only covers by their head word. Nothing is added without approval.</p>
+      {!reviewer && <div className="sunk small" role="note">You can see the items that came from your own conversations. Only reviewers can approve changes, because the ontology is shared by every user.</div>}
       {msg && <div className="sunk small" role="status">{msg}</div>}
       {!props.data?.length && <div className="panel"><Empty title="Nothing to review">New phrases appear here when people mention things the ontology doesn’t know yet.</Empty></div>}
       {props.data?.map(p => (
@@ -141,7 +145,7 @@ function Review({ onChange }: { onChange: () => void }) {
                   <td>{o.source === 'alias' ? <>synonym of <b>{o.parent}</b></> : <>new concept under <b>{o.parent}</b></>}</td>
                   <td className="small">{o.reasons.join('; ')}{o.checks && !o.checks.ok && <span style={{ color: 'var(--avoids)' }}> - fails checks</span>}</td>
                   <td className="num">{Number(o.score).toFixed(2)}</td>
-                  <td><button className="btn small" disabled={!!busy || (o.checks && !o.checks.ok)} onClick={() => decide(p.id, { approve: true, choice: i })}>Approve</button></td>
+                  <td><button className="btn small" disabled={!reviewer || !!busy || (o.checks && !o.checks.ok)} onClick={() => decide(p.id, { approve: true, choice: i })}>Approve</button></td>
                 </tr>
               ))}
             </tbody>
@@ -149,8 +153,8 @@ function Review({ onChange }: { onChange: () => void }) {
           <div className="row">
             <input className="input" style={{ maxWidth: 260 }} placeholder="or place under concept id, e.g. Beverage" value={manual[p.id] ?? ''}
               onChange={e => setManual({ ...manual, [p.id]: e.target.value })} aria-label="Manual parent concept" />
-            <button className="btn" disabled={!manual[p.id] || !!busy} onClick={() => decide(p.id, { approve: true, parent: manual[p.id] })}>Place manually</button>
-            <button className="btn quiet" disabled={!!busy} onClick={() => decide(p.id, { approve: false })}>Reject</button>
+            <button className="btn" disabled={!reviewer || !manual[p.id] || !!busy} onClick={() => decide(p.id, { approve: true, parent: manual[p.id] })}>Place manually</button>
+            <button className="btn quiet" disabled={!reviewer || !!busy} onClick={() => decide(p.id, { approve: false })}>Reject</button>
           </div>
         </div>
       ))}

@@ -22,8 +22,9 @@ GREY, GREY_LIGHT = "#8a8985", "#c9c8c3"
 INK, INK_2, GRID = "#0b0b0b", "#52514e", "#e4e3df"
 SERIES = ["#2a78d6", "#eb6834", "#1baf7a", "#eda100"]
 SEQ = ["#ffffff", "#cde2fb", "#9ec5f4", "#6da7ec", "#3987e5", "#256abf", "#184f95", "#0d366b"]
-MAIN = ["S0-append-only", "S1-rule-surface", "S5-learned", "S3-OntoMem", "S4-oracle"]
-LABEL = {"S0-append-only": "S0 append-only", "S1-rule-surface": "S1 rule (surface key)", "S5-learned": "S5 learned keyer",
+MAIN = ["S0-append-only", "S1-rule-surface", "S1F-surface+fields", "S5-learned", "S3-OntoMem", "S4-oracle"]
+LABEL = {"S0-append-only": "S0 append-only", "S1-rule-surface": "S1 rule (surface key)",
+         "S1F-surface+fields": "S1F surface + fields", "S5-learned": "S5 learned keyer",
          "S3-OntoMem": "S3 OntoMem (ours)", "S4-oracle": "S4 oracle keys"}
 
 

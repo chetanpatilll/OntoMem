@@ -25,6 +25,7 @@ stored as one-off decisions, which is what makes replay order-independent (I3).
 
 from __future__ import annotations
 
+import itertools
 from collections import defaultdict
 from dataclasses import dataclass, field
 from datetime import datetime
@@ -61,6 +62,9 @@ class ReasonerConfig:
 
 
 Frame = tuple[str, str, str]
+_ANY = Context.ANY.value
+_SERIALS = itertools.count(1)
+
 
 
 def make_key(stmt: Statement, concept: str, cfg: ReasonerConfig) -> SlotKey:
@@ -100,6 +104,7 @@ class UserMemory:
 
     def __init__(self, user_id: str) -> None:
         self.user_id = user_id
+        self.serial = next(_SERIALS)  # unique per projection object (cache key for derived read-time data)
         self.nodes: dict[str, PreferenceNode] = {}
         self.active_by_key: dict[SlotKey, str] = {}
         # frame -> concept -> active node ids (index for hierarchy relations)
@@ -163,33 +168,40 @@ class Reasoner:
 
     def key_lt(self, a: SlotKey, b: SlotKey) -> bool:
         """a ⊏ b: strictly narrower in the product order, same frame."""
-        if a.frame() != b.frame() or a == b:
+        if a.who != b.who or a.aspect != b.aspect or a.intent != b.intent or a == b:
             return False
-        try:
-            ctx_ok = Context(a.context).subsumed_by(Context(b.context))
-        except ValueError:  # unvalidated context value (-SHACL ablation)
-            ctx_ok = a.context == b.context or b.context == Context.ANY.value
-        return self.concept_le(a.what, b.what) and ctx_ok
+        # x ⊑ y iff y is "any" or x == y (Context.subsumed_by, on the raw strings: this is the hot path
+        # of every read, and it also covers unvalidated values in the -SHACL ablation)
+        if not (a.context == b.context or b.context == _ANY):
+            return False
+        return self.concept_le(a.what, b.what)
 
-    def _related_ids(self, mem: UserMemory, key: SlotKey) -> list[str]:
-        """Active nodes in the same frame whose concept is comparable with ``key.what``."""
+    def _related_ids(self, mem: UserMemory, key: SlotKey, up: bool = True, down: bool = True) -> list[str]:
+        """Active nodes in the same frame whose concept is ``key.what`` or, optionally, above / below it.
+
+        Sorted, so nothing downstream depends on the hash seed."""
         frame = mem.by_frame.get(key.frame())
         if not frame:
             return []
         concepts = {key.what}
         if self.config.use_hierarchy:
-            concepts |= self.ontology.ancestors(key.what) | self.ontology.descendants(key.what)
+            if up:
+                concepts |= self.ontology.ancestors(key.what)
+            if down:
+                concepts |= self.ontology.descendants(key.what)
         out: list[str] = []
         for c in concepts:
             out.extend(frame.get(c, ()))
+        out.sort()  # set iteration order depends on the hash seed; any fixed order will do
         return out
 
     # ------------------------------------------------------------- derived
     def broader_active(self, mem: UserMemory, n: PreferenceNode) -> list[PreferenceNode]:
-        return [mem.nodes[i] for i in self._related_ids(mem, n.key) if self.key_lt(n.key, mem.nodes[i].key)]
+        # a broader key has the same or a broader concept: only ancestors can qualify
+        return [mem.nodes[i] for i in self._related_ids(mem, n.key, down=False) if self.key_lt(n.key, mem.nodes[i].key)]
 
     def narrower_active(self, mem: UserMemory, n: PreferenceNode) -> list[PreferenceNode]:
-        return [mem.nodes[i] for i in self._related_ids(mem, n.key) if self.key_lt(mem.nodes[i].key, n.key)]
+        return [mem.nodes[i] for i in self._related_ids(mem, n.key, up=False) if self.key_lt(mem.nodes[i].key, n.key)]
 
     def should_flag(self, mem: UserMemory, n: PreferenceNode) -> bool:
         if not self.config.use_r3 or not n.active:
