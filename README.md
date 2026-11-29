@@ -2,8 +2,7 @@
 
 **Ontology-guided knowledge representation and reasoning for explainable, consistent preference memory in AI agents.**
 
-Final-year project, RV College of Engineering, Centre of Excellence RVCE–BOSTON (AI Research and Business Solutions).
-Chetan M Patil · Harshit Raj · Manish H Parashar · Bhavin Bhat. Mentor: Dr. Somesh Nandi.
+
 
 When a user revises a preference, an assistant's memory must decide **which stored preference the new statement replaces**.
 Mem0 and Zep let a language model guess. Deng & Sinchaisri (2026) showed those guesses cause *missed merges* (outdated values
