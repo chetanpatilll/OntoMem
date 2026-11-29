@@ -60,28 +60,33 @@ class Recommender:
         stances = []
         vetoed, reasons = False, []
         contrib: dict[str, float] = {}  # one statement counts once per item, however many tags it decides
-        for c in item["concepts"]:
-            st = self.retriever.stance(mem, c, query.context, query.who, now=now, exclude=exclude)
-            stances.append(st)
-            if st.polarity is None:
-                continue
-            label = self.ontology.label(st.concept)
-            if st.vetoed:
-                vetoed = True
-                reasons.append(f"you avoid {label}")
-                continue
-            key = ",".join(sorted(st.decided_by))
-            if key not in contrib or abs(st.score) > abs(contrib[key]):
-                contrib[key] = st.score
-                if st.polarity is Polarity.LIKES:
-                    reasons.append(f"you like {label}")
-                elif st.polarity is Polarity.DISLIKES:
-                    reasons.append(f"you dislike {label}")
-            if item.get("price") == "high":
-                pst = self.retriever.stance(mem, c, query.context, query.who, aspect="price", now=now, exclude=exclude)
-                if pst.polarity is not None and pst.polarity.sign < 0:
-                    contrib["price:" + ",".join(pst.decided_by)] = -0.5 * pst.confidence
-                    reasons.append(f"you find {label} too expensive")
+        members = query.members(mem)
+        for who in members:  # a group request: everyone's constraints hold, scores are averaged
+            subject = "you" if who == query.who and len(members) == 1 else ("you" if who == "self" else f"your {who}")
+            for c in item["concepts"]:
+                st = self.retriever.stance(mem, c, query.context, who, now=now, exclude=exclude)
+                stances.append(st)
+                if st.polarity is None:
+                    continue
+                # cite what the user actually said ("you like seafood"), not the item's tag it covers ("sushi")
+                label = self.ontology.label(mem.nodes[st.decided_by[0]].key.what) if st.decided_by else \
+                    self.ontology.label(st.concept)
+                if st.vetoed:
+                    vetoed = True
+                    reasons.append(f"{subject} avoid{'s' if subject != 'you' else ''} {label}")
+                    continue
+                key = who + ":" + ",".join(sorted(st.decided_by))
+                share = st.score / len(members)
+                if key not in contrib or abs(share) > abs(contrib[key]):
+                    contrib[key] = share
+                    verb = {Polarity.LIKES: "like", Polarity.DISLIKES: "dislike"}.get(st.polarity)
+                    if verb:
+                        reasons.append(f"{subject} {verb}{'s' if subject != 'you' else ''} {label}")
+                if item.get("price") == "high":
+                    pst = self.retriever.stance(mem, c, query.context, who, aspect="price", now=now, exclude=exclude)
+                    if pst.polarity is not None and pst.polarity.sign < 0:
+                        contrib[who + ":price:" + ",".join(pst.decided_by)] = -0.5 * pst.confidence / len(members)
+                        reasons.append(f"{subject} find{'s' if subject != 'you' else ''} {label} too expensive")
         score = sum(contrib.values())
         reasons = list(dict.fromkeys(reasons))
         if query.concepts:

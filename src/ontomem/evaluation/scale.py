@@ -50,18 +50,32 @@ def run(size: int, seed: int = 0) -> dict:
         eng.write_statement("u", st, c)
         writes.append((time.perf_counter() - a) * 1000)
     mem = eng.memory("u")
+    slots, nodes = len(mem.active_by_key), len(mem.nodes)  # size as written, before the read-after-write loop
     reads = []
     for _ in range(60):
         q = rng.choice(QUERIES)
         a = time.perf_counter()
         eng.ask("u", q)
         reads.append((time.perf_counter() - a) * 1000)
+    # Read right after a write: nothing derived from the previous memory state can be reused.
+    cold = []
+    for j in range(60):
+        c = rng.choice(concepts)
+        eng.write_statement("u", Statement(surface=onto.label(c), polarity=rng.choice(list(Polarity)), strength=0.7,
+                                           stated_at=t0 + timedelta(minutes=10 * (size + j)), turn_id=f"w{j}"), c)
+        a = time.perf_counter()
+        eng.ask("u", rng.choice(QUERIES))
+        cold.append((time.perf_counter() - a) * 1000)
+    both = reads + cold
     return {
-        "statements": size, "active_slots": len(mem.active_by_key), "nodes": len(mem.nodes),
+        "statements": size, "active_slots": slots, "nodes": nodes,
         "write_ms_p50": round(pctl(writes, 0.5), 3), "write_ms_p95": round(pctl(writes, 0.95), 3),
         "read_ms_p50": round(statistics.median(reads), 2), "read_ms_p95": round(pctl(reads, 0.95), 2),
-        "read_ms_p99": round(pctl(reads, 0.99), 2), "deadline_ms": DEADLINE_MS,
-        "deadline_miss_rate": round(sum(r > DEADLINE_MS for r in reads) / len(reads), 3),
+        "read_ms_p99": round(pctl(reads, 0.99), 2),
+        "read_after_write_ms_p50": round(statistics.median(cold), 2),
+        "read_after_write_ms_p95": round(pctl(cold, 0.95), 2), "read_after_write_ms_p99": round(pctl(cold, 0.99), 2),
+        "deadline_ms": DEADLINE_MS,
+        "deadline_miss_rate": round(sum(r > DEADLINE_MS for r in both) / len(both), 3),
     }
 
 

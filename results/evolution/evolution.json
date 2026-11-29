@@ -703,16 +703,10 @@
     {
       "phrase": "non-veg food",
       "count": 7,
-      "why": "partial match on 'veg food' (unexplained: non)",
+      "why": "unmapped",
       "gold": "Meat",
       "decision": "manual-alias",
       "top_proposals": [
-        {
-          "kind": "new",
-          "parent": "VegetarianFood",
-          "score": 0.7,
-          "source": "lexical"
-        },
         {
           "kind": "new",
           "parent": "Cuisine",
@@ -722,6 +716,12 @@
         {
           "kind": "new",
           "parent": "Food",
+          "score": 0.28,
+          "source": "evidence"
+        },
+        {
+          "kind": "new",
+          "parent": "Vegetables",
           "score": 0.28,
           "source": "evidence"
         },

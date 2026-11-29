@@ -88,13 +88,16 @@ def test_sparql_validate_and_export(client):
     assert "Preference" in client.get("/api/me/export", params={"fmt": "turtle"}, headers=h).text
 
 
-def test_ontology_review_and_rekey(client):
+def test_ontology_review_and_rekey(client, monkeypatch):
     h = login(client, "frank")
     client.post("/api/chat", json={"text": "I love bubble tea.", "ts": "2026-01-01T10:00:00"}, headers=h)
-    props = client.get("/api/ontology/proposals").json()
+    props = client.get("/api/ontology/proposals", headers=h).json()
     p = next(x for x in props if x["surface"] == "bubble tea")
     choice = next(i for i, o in enumerate(p["payload"]) if o["parent"] == "Tea")
-    r = client.post(f"/api/ontology/proposals/{p['id']}", json={"approve": True, "choice": choice}, headers=h).json()
+    body = {"approve": True, "choice": choice}
+    assert client.post(f"/api/ontology/proposals/{p['id']}", json=body, headers=h).status_code == 403  # not a reviewer
+    monkeypatch.setenv("ONTOMEM_ADMINS", "frank")
+    r = client.post(f"/api/ontology/proposals/{p['id']}", json=body, headers=h).json()
     assert r["status"] == "approved" and r["rekeyed"] >= 1
     act = client.get("/api/memory", headers=h).json()["active"]
     assert act[0]["key"]["what"] == "BubbleTea" and "Tea" in act[0]["path"]

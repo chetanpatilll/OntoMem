@@ -1,0 +1,7 @@
+system,missed_merge_rate_p,false_merge_rate_q,valid_erasures,stale_exposure,contamination,completeness,clean_retrieval,ndcg5,harmful5,ms_per_write
+S0-append-only,1.0,0.0,0,0.3851,0.0,1.0,0.6149,0.8609,0.0475,0.0127
+S1-rule-surface,0.3683,0.0715,166,0.1843,0.2926,0.7929,0.506,0.8368,0.0538,0.0259
+S1F-surface+fields,0.3664,0.0,0,0.1843,0.0,1.0,0.8157,0.8633,0.0481,0.0225
+S3-OntoMem,0.2236,0.018,53,0.1146,0.0,0.9607,0.8512,0.8654,0.0488,0.0503
+S4-oracle,0.0,0.0,0,0.0,0.0,1.0,1.0,1.0,0.0,0.0129
+S5-learned,0.3286,0.0167,39,0.1628,0.0,0.9582,0.8024,0.8623,0.0526,4.8887

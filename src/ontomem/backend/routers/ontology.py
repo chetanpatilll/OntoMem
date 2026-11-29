@@ -3,7 +3,7 @@ from __future__ import annotations
 from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel
 
-from ..auth import current_account
+from ..auth import admin_account, current_account
 
 router = APIRouter(prefix="/api/ontology", tags=["ontology"])
 
@@ -58,12 +58,14 @@ def map_phrase(q: str, request: Request):
 
 
 @router.get("/proposals")
-def proposals(request: Request, status: str | None = "pending"):
-    return _st(request).proposals(status)
+def proposals(request: Request, status: str | None = "pending", acc=Depends(current_account)):
+    """Review items are built from phrases people typed, so they are private: reviewers see the queue,
+    everyone else sees only the items that came from their own conversations."""
+    return _st(request).proposals(status, user_id=None if acc["is_admin"] else acc["id"])
 
 
 @router.post("/proposals/refresh")
-def refresh(request: Request, acc=Depends(current_account)):
+def refresh(request: Request, acc=Depends(admin_account)):
     return {"added": _st(request).collect_proposals()}
 
 
@@ -75,7 +77,7 @@ class Decision(BaseModel):
 
 
 @router.post("/proposals/{pid}")
-def decide(pid: str, body: Decision, request: Request, acc=Depends(current_account)):
+def decide(pid: str, body: Decision, request: Request, acc=Depends(admin_account)):
     st = _st(request)
     if body.parent and body.parent not in st.ontology:
         raise HTTPException(400, "unknown parent concept")

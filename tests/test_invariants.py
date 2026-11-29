@@ -143,3 +143,21 @@ def test_projection_passes_whole_graph_shacl(hist):
         n.source_text = n.source_text or "x"
     report = validate_graph(memory_graph("x", mem, r, ONTO))
     assert report.conforms, report.to_dict()
+
+
+@settings(max_examples=300, deadline=None)
+@given(st.lists(st.tuples(st.integers(1, 40), st.floats(0.01, 2.0, allow_nan=False)), min_size=0, max_size=40),
+       st.integers(1, 160))
+def test_knapsack_reduction_is_exact(raw, budget):
+    """pack() drops dominated items before the DP; the packed value must equal the full DP's optimum."""
+    from ontomem.core.retrieve import pack
+
+    items = [{"cost": c, "value": v} for c, v in raw]
+    best = [0.0] * (budget + 1)  # reference: plain 0/1 knapsack over all items
+    for it in items:
+        for b in range(budget, it["cost"] - 1, -1):
+            best[b] = max(best[b], best[b - it["cost"]] + it["value"])
+    chosen = pack(items, budget)
+    assert sum(it["cost"] for it in chosen) <= budget
+    if len(items) * budget <= 2_000_000:
+        assert abs(sum(it["value"] for it in chosen) - best[budget]) < 1e-9

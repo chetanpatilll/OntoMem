@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import hashlib
 import time
+from collections import deque
 from dataclasses import dataclass, field
 from datetime import datetime
 from typing import Any
@@ -23,10 +24,12 @@ from .extract.rules import RuleExtractor
 from .mapping import ConceptMapper
 from .model import Polarity, Statement
 from .ontology import Ontology, default_ontology, is_unmapped
-from .reasoner import Reasoner, ReasonerConfig, UserMemory, WriteOutcome
+from .reasoner import Reasoner, ReasonerConfig, UserMemory, WriteOutcome, last_time
 from .recommend import Recommender
 from .retrieve import Retriever
 from .validation import NativeValidator, ShaclValidator
+
+MAX_QUEUE = 5000
 
 
 @dataclass
@@ -88,8 +91,10 @@ class OntoMemEngine:
         self.use_validation = use_validation
         self._memories: dict[str, UserMemory] = {}
         self._counters: dict[str, int] = {}
-        self.rejected: list[dict[str, Any]] = []
-        self.unmapped_log: list[dict[str, Any]] = []
+        # bounded queues: a long-running server must not grow without limit
+        self.rejected: deque[dict[str, Any]] = deque(maxlen=MAX_QUEUE)  # candidates SHACL refused (for inspection)
+        self.unmapped_log: deque[dict[str, Any]] = deque(maxlen=MAX_QUEUE)  # phrases for ontology review
+        self._clarify_cache: dict[str, tuple[tuple[int, int], list[dict[str, Any]]]] = {}  # user -> (stamp, questions)
 
     # ------------------------------------------------------------ projection
     def memory(self, user_id: str, as_of: datetime | None = None) -> UserMemory:
@@ -219,7 +224,7 @@ class OntoMemEngine:
             }
             if not m.mapped or (m.method == "head" and _leftover(str(cand.get("surface", "")), m.matched)):
                 # unmapped, or matched only by its head word ("bubble tea" -> Tea): queue for ontology review
-                self.unmapped_log.append({"user_id": user_id, "surface": cand.get("surface"), "text": text,
+                self.unmapped_log.append({"user_id": user_id, "surface": cand.get("surface"),
                                           "ts": ts.isoformat(), "partial": m.mapped})
             t_map += time.perf_counter() - t1
 
@@ -274,7 +279,7 @@ class OntoMemEngine:
             "recommendations": recs["recommendations"],
             "excluded": recs["excluded"],
             "excluded_count": recs["excluded_count"],
-            "clarifications": self.clarifications(user_id),
+            "clarifications": self.clarifications(user_id, limit=5),  # newest five; all via clarifications()
             "reply": reply,
             "latency_ms": round((time.perf_counter() - t0) * 1000, 2),
         }
@@ -303,18 +308,38 @@ class OntoMemEngine:
         return msg
 
     # -------------------------------------------------------- clarification
-    def clarifications(self, user_id: str) -> list[dict[str, Any]]:
-        """Open questions for preferences flagged by rule R3."""
+    def clarifications(self, user_id: str, limit: int | None = None) -> list[dict[str, Any]]:
+        """Open questions for preferences flagged by rule R3.
+
+        Cached per memory state, because every read asks for them but they only change on a write:
+        the key is the projection's serial (replay and re-keying build a new projection) plus its
+        event count (every write increments it)."""
         mem = self.memory(user_id)
-        out = []
-        for nid in sorted(mem.needs_confirmation):
-            n = mem.nodes[nid]
-            broader = [
-                b for b in self.reasoner.broader_active(mem, n) if b.polarity.sign * n.polarity.sign < 0
-            ]
-            if not broader:
+        stamp = (mem.serial, mem.events_applied)
+        cached = self._clarify_cache.get(user_id)
+        if cached and cached[0] == stamp:
+            return [dict(c) for c in cached[1][:limit]]
+        if limit is not None:  # only the newest few are needed (answers to a request): skip the rest
+            return self._clarifications(mem, limit)
+        out = self._clarifications(mem)
+        self._clarify_cache[user_id] = (stamp, out)
+        return [dict(c) for c in out]
+
+    def _contradicting_broader(self, mem: UserMemory, n) -> Any:
+        """The most recently confirmed broader, opposite node that put ``n`` up for confirmation."""
+        broader = [b for b in self.reasoner.broader_active(mem, n) if b.polarity.sign * n.polarity.sign < 0]
+        return max(broader, key=last_time) if broader else None
+
+    def _clarifications(self, mem: UserMemory, limit: int | None = None) -> list[dict[str, Any]]:
+        """Newest first: the question about the most recently contradicted preference leads."""
+        out: list[dict[str, Any]] = []
+        flagged = sorted((mem.nodes[i] for i in mem.needs_confirmation), key=last_time, reverse=True)
+        for n in flagged:
+            if limit is not None and len(out) >= limit:
+                break
+            b = self._contradicting_broader(mem, n)
+            if b is None:
                 continue
-            b = max(broader, key=lambda x: x.last_confirmed or x.stated_at)
             out.append({
                 "node_id": n.id,
                 "broader_id": b.id,
@@ -332,7 +357,8 @@ class OntoMemEngine:
         """Answering a clarification is just another statement (so it is replayable)."""
         mem = self.memory(user_id)
         n = mem.nodes[node_id]
-        broader = [b for b in self.reasoner.broader_active(mem, n) if b.polarity.sign * n.polarity.sign < 0]
+        b = self._contradicting_broader(mem, n)  # the same node the question was about
+        broader = [b] if b is not None else []
         polarity = n.polarity if keep_exception else (broader[0].polarity if broader else Polarity.NEUTRAL)
         from .model import Aspect, Context, Intent, Reason
 
@@ -356,6 +382,11 @@ class OntoMemEngine:
     def erase(self, user_id: str) -> int:
         n = self.store.erase_user(user_id) if self.store else 0
         self._memories.pop(user_id, None)
+        self._clarify_cache.pop(user_id, None)
+        for q in (self.rejected, self.unmapped_log):  # nothing of an erased user may stay in memory either
+            kept = [x for x in q if x.get("user_id") != user_id]
+            q.clear()
+            q.extend(kept)
         self._counters.pop(user_id, None)
         return n
 

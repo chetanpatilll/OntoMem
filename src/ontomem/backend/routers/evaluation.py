@@ -66,6 +66,17 @@ def failures(request: Request, experiment: str = "modeA", system: str | None = N
              case: str | None = None, limit: int = Query(200, le=1000)):
     if not re.fullmatch(r"[A-Za-z0-9_-]{1,64}", experiment):
         raise HTTPException(400, "bad experiment name")
+    if experiment not in SAFE:  # a run someone launched: only its owner (or a reviewer) may browse it
+        token = request.headers.get("authorization", "")
+        from fastapi.security import HTTPAuthorizationCredentials
+
+        from ..auth import current_account as _auth
+
+        cred = HTTPAuthorizationCredentials(scheme="Bearer", credentials=token[7:]) if token.lower().startswith("bearer ") else None
+        acc = _auth(request, cred)
+        job = request.app.state.app.jobs.get(experiment)
+        if not job or not _visible(job, acc):
+            raise HTTPException(404, "no failures file for that experiment")
     base = RESULTS / experiment if experiment in SAFE else _runs_dir(request) / experiment
     p = base / "failures.jsonl"
     if not p.exists():
@@ -95,16 +106,24 @@ class RunIn(BaseModel):
 
 @router.post("/runs")
 def start_run(body: RunIn, request: Request, acc=Depends(current_account)):
-    allowed = {"S0", "S1", "S3", "S4", "S5", "ablations", "shacl", "S2", "S2b"}
+    from ..state import MAX_RUNNING_JOBS, MAX_RUNNING_JOBS_PER_USER
+
+    allowed = {"S0", "S1", "S1F", "S3", "S4", "S5", "ablations", "shacl", "S2", "S2b"}
     for s in body.systems:
         if s not in allowed and not s.startswith("sim:"):
             raise HTTPException(400, f"unknown system {s}")
     st = request.app.state.app
-    rid = f"run-{uuid.uuid4().hex[:8]}"
-    out = _runs_dir(request) / rid
-    job = {"id": rid, "params": body.model_dump(), "status": "running", "progress": "starting",
-           "created_at": datetime.now().isoformat(timespec="seconds"), "by": acc["username"]}
-    st.jobs[rid] = job
+    with st.lock:  # check-and-register atomically, so parallel requests cannot exceed the caps
+        if st.running_jobs(acc["username"]) >= MAX_RUNNING_JOBS_PER_USER:
+            raise HTTPException(429, "you already have a run in progress - wait for it to finish")
+        if st.running_jobs() >= MAX_RUNNING_JOBS:
+            raise HTTPException(429, "the server is busy with other runs - try again shortly")
+        rid = f"run-{uuid.uuid4().hex[:8]}"
+        out = _runs_dir(request) / rid
+        job = {"id": rid, "params": body.model_dump(), "status": "running", "progress": "starting",
+               "created_at": datetime.now().isoformat(timespec="seconds"), "by": acc["username"]}
+        st.jobs[rid] = job
+        st.save_job(job, str(out))
 
     def work():
         from ...evaluation.runner import evaluate
@@ -116,19 +135,26 @@ def start_run(body: RunIn, request: Request, acc=Depends(current_account)):
                                                                  "tests": s.get("tests_clean_retrieval_vs_S3", {})})
         except Exception as e:  # pragma: no cover
             job.update(status="error", error=str(e))
+        job["finished_at"] = datetime.now().isoformat(timespec="seconds")
+        st.save_job(job)
 
     threading.Thread(target=work, daemon=True).start()
     return job
 
 
+def _visible(job: dict, acc: dict) -> bool:
+    return acc["is_admin"] or job.get("by") == acc["username"]
+
+
 @router.get("/runs")
-def list_runs(request: Request):
-    return sorted(request.app.state.app.jobs.values(), key=lambda j: j["created_at"], reverse=True)
+def list_runs(request: Request, acc=Depends(current_account)):
+    jobs = [j for j in request.app.state.app.jobs.values() if _visible(j, acc)]
+    return sorted(jobs, key=lambda j: j["created_at"], reverse=True)
 
 
 @router.get("/runs/{rid}")
-def get_run(rid: str, request: Request):
+def get_run(rid: str, request: Request, acc=Depends(current_account)):
     j = request.app.state.app.jobs.get(rid)
-    if not j:
+    if not j or not _visible(j, acc):
         raise HTTPException(404, "unknown run")
     return j

@@ -111,7 +111,10 @@ CUES: list[Cue] = [
         "avoids", 0.9),
     Cue(_alt("no longer eat", "no longer eats", "no longer drink", "no longer drinks", "do not eat",
              "does not eat", "do not drink", "does not drink", "never eat", "never eats", "never drink",
-             "will not eat", "will not touch", "refuse to eat", "do not touch", "does not touch"),
+             "will not eat", "will not touch", "refuse to eat", "do not touch", "does not touch",
+             "could never eat", "can never eat", "would never eat", "will never eat", "could never drink",
+             "would never drink", "will never drink", "would never touch", "will never touch", "could never touch",
+             "would not eat", "would not touch", "refuse to touch", "refuses to eat"),
         "avoids", 0.9),
     Cue(_alt("have given up", "has given up", "gave up", "have quit", "quit", "have cut out", "cut out",
              "stopped eating", "stopped drinking", "have stopped eating", "have stopped drinking", "am off",
@@ -253,12 +256,31 @@ IDENTITY = [
     (re.compile(r"\b(?:i am|i have become|i went) (?:now )?teetotal\b|\bi (?:do not|no longer) drink(?: alcohol)?(?:\s*(?:any ?more|at all|now))?\s*$"),
      [("alcohol", "avoids", "unspecified")]),
 ]
+# "I'm gluten-free", "we eat dairy-free now", "I'm on a nut-free diet": the thing before "-free" is avoided
+FREE_DIET = re.compile(
+    r"\b(?:i am|we are|i have gone|we have gone|i went|i eat|we eat|i only eat|we only eat|i keep|i stay|i have to (?:eat|stay|be|keep)|"
+    r"i need to (?:eat|stay|be|keep)|i am on an?|we are on an?|i follow an?)\s+(?:now |strictly |completely |fully |totally |only )?"
+    r"(?P<x>[a-z]+)[- ]free\b")
+EVERYTHING = {"everything", "anything", "nothing", "something", "all", "it all", "everyone", "anyone", "whatever",
+              "all of it", "all of them", "every thing"}
+# someone else's claim about the user is not the user's own statement: "my friend thinks I love jazz"
+REPORTED_ABOUT_ME = re.compile(  # ... but "I think I love jazz" is the user's own (hedged) statement
+    r"(?<!\bi )(?<!\bwe )\b(?:says|said|say|thinks|thought|think|feels|felt|believes|believed|assumes|assumed|told me|"
+    r"tells me|mentioned|insists|reckons|swears|claims|is convinced|are convinced)\b(?: that)?\s+(?:i|we)\b(?:\s+[a-z-]+){0,3}\s*$")
 
 SANDWICH = [
     # "No seafood at all for me now", "Absolutely no dairy for me"
     (re.compile(r"^(?:(?:absolutely|definitely|so|and|but|ok|okay)\s+)*no (?:more )?(?P<obj>.+?)(?: at all)? for me\b"), "avoids", 0.85),
 ]
 PRONOUN_OBJ = re.compile(r"^(?:it|them|that|those|this|these)$")
+SUBJECT_START = re.compile(r"^(?:(?:and|but|so|also|oh|well|honestly)\s+)*(" + SUBJECT + r")")
+# a clause that starts with a cue verb and no subject ("hate wasabi", "really can't stand cilantro")
+BARE_CUE = re.compile(r"^(?:(?:and|but|so|also|really|absolutely|totally|still|i)\s+)*(?:love|loves|adore|like|likes|enjoy|"
+                      r"hate|hates|loathe|detest|dislike|cannot stand|can not stand|avoid|avoids|prefer|never eat|"
+                      r"do not like|do not eat|cannot eat|am allergic|allergic)\b")
+# "jazz, rock and hip hop": commas inside a list are not clause boundaries (OBJ_STOP cuts at commas)
+LIST_HEAD = re.compile(r"^\s*[a-z][a-z' -]{0,30}(?:,\s*[a-z][a-z' -]{0,30}){1,8},?\s+(?:and|or)\s+[a-z][a-z' -]{0,30}")
+OWN_CLAUSE = re.compile(r"^(?:that |how )?(?:i|we)\s")  # "I hate that I love chocolate": the object is itself a statement
 
 OBJ_STOP = re.compile(
     r"\s*(?:,|!|\.|\bbecause\b|\bsince\b|\bas long as\b|\bbut\b|\bthough\b|\balthough\b|\bwhen\b|\bwhile\b|"
@@ -329,12 +351,23 @@ class RuleExtractor(Extractor):
         carried_role: str | None = None
         carried_ctx: str | None = None
         self._last_np: str | None = None
+        last_subject: str | None = None
         for clause in split_clauses(text):
             if clause.endswith("?") or (QUESTION.match(clause) and not re.search(r"\bi\b", clause)):
                 continue
-            stmts, carried_role = self._clause(clause, carried_role, carried_ctx)
+            stmts, role_after = self._clause(clause, carried_role, carried_ctx)
+            subj = SUBJECT_START.match(clause)
+            if not stmts and not subj and last_subject and BARE_CUE.match(clause):
+                # "I love sushi but hate wasabi": the second clause borrows the first one's subject
+                stmts, role_after = self._clause(f"{last_subject} {clause}", carried_role, carried_ctx)
+            if subj:
+                last_subject = subj.group(1)
+            carried_role = role_after
             lead = re.match(r"^(?:(?:and|but|so|also|honestly|well)\s+)*(?P<np>[a-z][a-z' -]{1,40}?)\s+(?:is|are|was|were)\b", clause)
-            self._last_np = lead.group("np") if lead and not stmts else None
+            if stmts:  # "I love sushi and my wife hates it": it = the previous clause's object
+                self._last_np = stmts[-1]["surface"] if len(stmts) == 1 else None
+            else:
+                self._last_np = lead.group("np") if lead else None
             # a lead-in like "On a night out," is its own clause after splitting: carry its context forward
             ctx_here = next((c for c, rx in CONTEXT_RE if rx.search(clause)), None)
             carried_ctx = ctx_here if (ctx_here and not stmts) else None
@@ -368,6 +401,13 @@ class RuleExtractor(Extractor):
                     results.append(self._mk(surface, pol, 0.9, who, "general", "standing", context, reason, hedged, "identity"))
                 return results, who if who != "self" else carried_role
 
+        fm = FREE_DIET.search(clause)
+        if fm and fm.group("x") not in ("hassle", "stress", "worry", "care", "tax", "duty", "fee"):
+            who = self._who(clause, fm.start(), carried_role)
+            reason = reason_hint or "health"
+            return [self._mk(fm.group("x"), "avoids", 0.9, who, "general", "standing", context, reason, hedged, "x-free")], \
+                (who if who != "self" else carried_role)
+
         for srx, spol, sstr in SANDWICH:
             sm = srx.search(clause)
             if sm:
@@ -390,7 +430,15 @@ class RuleExtractor(Extractor):
         cue_start, cue_end = m.start(1), m.end(1)
 
         if cue.mode == "post":
+            if REPORTED_ABOUT_ME.search(clause[:cue_start]):
+                return results, carried_role  # someone else's claim about the user, not the user's statement
             raw_obj = clause[cue_end:]
+            raw_obj = LIST_HEAD.sub(lambda lm: lm.group(0).replace(",", " and"), raw_obj, count=1)
+            nested = OWN_CLAUSE.match(raw_obj.strip())
+            if nested and nested.end() < len(raw_obj.strip()):
+                # "I hate that I love chocolate" -> the inner statement is the preference
+                return self._clause(raw_obj.strip()[nested.start():].removeprefix("that ").removeprefix("how "),
+                                    carried_role, carried_ctx)
             who = self._who(clause, cue_start, carried_role)
         else:
             raw_obj = clause[:cue_start]
@@ -415,6 +463,9 @@ class RuleExtractor(Extractor):
             aspect = "price"
         for surface in [p for p in SPLIT_LIST.split(obj) if p]:
             surface = _clean_object(surface)
+            # "everything" is not a preference; "not having to cook" negates its own object
+            if surface in EVERYTHING or re.match(r"^(?:not|never|no longer)\b", surface):
+                continue
             if surface and len(surface) <= 60:
                 results.append(self._mk(surface, cue.polarity, cue.strength, who, aspect, intent, context, reason, hedged, cue.pattern[:40]))
         return results, (who if who != "self" else carried_role)
